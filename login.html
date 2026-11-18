@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — IndieNexus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    [hidden] { display: none !important; }
+    .gate { width: min(460px, 100%); background: var(--panel); border: 3px solid var(--borde); border-radius: var(--radio); box-shadow: 8px 8px 0 var(--linea); padding: 26px; display: grid; gap: 8px; }
+    .gate .logo { justify-content: center; font-size: 2rem; margin-bottom: 6px; }
+    .gate h1 { font-family: var(--pix); font-size: 1.15rem; text-align: center; }
+    .gate p, .gate li { color: var(--texto-suave); }
+    .gate ul { padding-left: 20px; display: grid; gap: 4px; margin: 4px 0; }
+    .gate label { font-size: .85rem; font-weight: 600; color: var(--texto-suave); margin-top: 8px; }
+    .gate input[type=text], .gate input[type=password] { padding: 10px 12px; border-radius: var(--radio); border: 3px solid var(--borde); background: var(--panel-2); outline: none; box-shadow: inset 3px 3px 0 rgba(0,0,0,.18); }
+    .gate input:focus { border-color: var(--mango); }
+    .acepto { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; cursor: pointer; }
+    .acepto input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--mango); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 4px; }
+    .gate .btn-primary { margin-top: 14px; padding: 12px; }
+    .gate .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--linea); }
+    .sep { text-align: center; color: var(--texto-suave); font-size: .85rem; margin: 10px 0 2px; }
+    .gate .btn-ghost { padding: 10px; }
+    .gate .aviso-login { padding: 10px 12px; border: 3px solid var(--mango); border-radius: var(--radio); background: var(--panel-2); color: var(--texto); font-size: .9rem; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <section class="gate" id="cartel" aria-labelledby="cartelTitulo" hidden>
+    <a class="logo" href="login.html">Indie<span>Nexus</span></a>
+    <h1 id="cartelTitulo">Antes de entrar</h1>
+    <p>Para que la página funcione y se adapte a ti, IndieNexus guarda esta información en tu navegador:</p>
+    <ul>
+      <li>Tu usuario (si creas una cuenta o entras como invitado).</li>
+      <li>Tus juegos y canciones favoritos, tus reseñas y tus logros.</li>
+      <li>Tus preferencias, como el tema claro u oscuro y tu confirmación de edad.</li>
+      <li>Estadísticas de uso, como los juegos que ves o descargas, para desbloquear logros.</li>
+    </ul>
+    <p>Estos datos se quedan en tu dispositivo y no se envían a ningún servidor.</p>
+    <label class="acepto" for="acepto"><input type="checkbox" id="acepto"><span>He leído y acepto el uso de mis datos.</span></label>
+    <button type="button" class="btn-primary" id="btnAceptar" disabled>Aceptar y continuar</button>
+    <button type="button" class="btn-ghost" id="btnRechazar">No acepto</button>
+    <p class="error" id="rechazo" role="alert" hidden>Sin tu aceptación no podemos mostrarte la página. Si cambias de opinión, marca la casilla y continúa.</p>
+  </section>
+
+  <section class="gate" id="acceso" aria-labelledby="accesoTitulo" hidden>
+    <a class="logo" href="login.html">Indie<span>Nexus</span></a>
+    <h1 id="accesoTitulo">Bienvenido</h1>
+    <p class="aviso-login" id="avisoLogin" role="status" hidden>Para publicar una reseña necesitas una cuenta. Inicia sesión o crea una para continuar.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="btn-ghost activo" id="tabEntrar" role="tab" aria-selected="true">Iniciar sesión</button>
+      <button type="button" class="btn-ghost" id="tabCrear" role="tab" aria-selected="false">Crear cuenta</button>
+    </div>
+    <form id="form" novalidate style="display:grid;gap:8px">
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" autocomplete="username" maxlength="24" placeholder="tu_nombre">
+      <label for="clave">Contraseña</label>
+      <input type="password" id="clave" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+      <div id="bloqueClave2" style="display:none;gap:8px">
+        <label for="clave2">Repite la contraseña</label>
+        <input type="password" id="clave2" autocomplete="new-password">
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" class="btn-primary" id="btnEnviar">Entrar</button>
+    </form>
+    <p class="sep">o</p>
+    <button type="button" class="btn-ghost" id="btnInvitado">Ingresar como invitado</button>
+  </section>
+
+  <script>
+    var K_CONS = 'IndieNexus_consentimiento', K_CUE = 'IndieNexus_cuentas', K_SES = 'IndieNexus_sesion';
+    function $(id) { return document.getElementById(id); }
+    function leer(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+    function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    /* Si venimos de intentar publicar una reseña, al entrar se vuelve a esa página */
+    var volver = null;
+    try { volver = sessionStorage.getItem('IndieNexus_volver'); sessionStorage.removeItem('IndieNexus_volver'); } catch (e) {}
+    if (!/^[\w.-]+\.html$/.test(volver || '')) volver = null;
+
+    if (leer('IndieNexus_tema', 'oscuro') === 'claro') document.body.classList.add('claro');
+    if (leer(K_SES, null)) location.replace('bienvenida.html');
+
+    var modo = 'entrar';
+
+    function mostrarAcceso() { $('cartel').hidden = true; $('acceso').hidden = false; $('avisoLogin').hidden = !volver; $('usuario').focus(); }
+    if (leer(K_CONS, false)) mostrarAcceso(); else $('cartel').hidden = false;
+
+    /* ----- Cartel de datos ----- */
+    $('acepto').addEventListener('change', function () {
+      $('btnAceptar').disabled = !this.checked;
+      if (this.checked) $('rechazo').hidden = true;
+    });
+    $('btnAceptar').addEventListener('click', function () { guardar(K_CONS, true); mostrarAcceso(); });
+    $('btnRechazar').addEventListener('click', function () { $('rechazo').hidden = false; });
+
+    /* ----- Pestañas ----- */
+    function cambiarModo(m) {
+      modo = m;
+      var crear = m === 'crear';
+      $('tabEntrar').classList.toggle('activo', !crear); $('tabEntrar').setAttribute('aria-selected', !crear);
+      $('tabCrear').classList.toggle('activo', crear);   $('tabCrear').setAttribute('aria-selected', crear);
+      $('bloqueClave2').style.display = crear ? 'grid' : 'none';
+      $('btnEnviar').textContent = crear ? 'Crear cuenta' : 'Entrar';
+      $('clave').autocomplete = crear ? 'new-password' : 'current-password';
+      $('error').hidden = true;
+    }
+    $('tabEntrar').addEventListener('click', function () { cambiarModo('entrar'); });
+    $('tabCrear').addEventListener('click', function () { cambiarModo('crear'); });
+
+    /* ----- Cuentas (se guardan solo en este navegador) ----- */
+    var ITERACIONES = 100000;
+    var hayCripto = !!(window.crypto && crypto.subtle);
+    function aHex(bytes) { return Array.from(bytes, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+    function deHex(txt) { return new Uint8Array((txt.match(/../g) || []).map(function (x) { return parseInt(x, 16); })); }
+    function tiene(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+    /* Método anterior (SHA-256 sin sal). Solo sirve para que las cuentas ya creadas puedan seguir entrando */
+    async function hashViejo(t) {
+      if (hayCripto) return aHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
+      var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+      return 'h' + h;
+    }
+    /* Método actual: PBKDF2-SHA256 con una sal aleatoria distinta para cada cuenta */
+    async function derivar(clave, sal) {
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
+      var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: ITERACIONES, hash: 'SHA-256' }, base, 256);
+      return aHex(new Uint8Array(bits));
+    }
+    async function crearRegistro(nombre, llave, clave) {
+      if (!hayCripto) return { nombre: nombre, h: await hashViejo(llave + ':' + clave) };
+      var sal = crypto.getRandomValues(new Uint8Array(16));
+      return { nombre: nombre, v: 2, s: aHex(sal), h: await derivar(clave, sal) };
+    }
+    async function claveCorrecta(cuenta, llave, clave) {
+      if (cuenta.v === 2) return hayCripto && (await derivar(clave, deHex(cuenta.s))) === cuenta.h;
+      return (await hashViejo(llave + ':' + clave)) === cuenta.h;
+    }
+
+    function error(txt) { $('error').textContent = txt; $('error').hidden = !txt; }
+    function entrar(tipo, nombre) { guardar(K_SES, { tipo: tipo, nombre: nombre }); location.href = volver || 'bienvenida.html'; }
+
+    $('form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var nombre = $('usuario').value.trim(), clave = $('clave').value, llave = nombre.toLowerCase();
+      if (nombre.length < 3) return error('El usuario debe tener al menos 3 caracteres.');
+      if (clave.length < 6) return error('La contraseña debe tener al menos 6 caracteres.');
+      var cuentas = leer(K_CUE, {});
+      if (modo === 'crear') {
+        if (clave !== $('clave2').value) return error('Las contraseñas no coinciden.');
+        if (tiene(cuentas, llave)) return error('Ese usuario ya existe. Prueba con otro o inicia sesión.');
+        cuentas[llave] = await crearRegistro(nombre, llave, clave); guardar(K_CUE, cuentas);
+        return entrar('usuario', nombre);
+      }
+      var cuenta = tiene(cuentas, llave) ? cuentas[llave] : null;
+      if (!cuenta || !(await claveCorrecta(cuenta, llave, clave))) return error('Usuario o contraseña incorrectos.');
+      if (cuenta.v !== 2 && hayCripto) { cuentas[llave] = await crearRegistro(cuenta.nombre, llave, clave); guardar(K_CUE, cuentas); } // actualiza cuentas viejas
+      entrar('usuario', cuenta.nombre);
+    });
+
+    $('btnInvitado').addEventListener('click', function () { entrar('invitado', 'Invitado'); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndieNexus — Música indie</title>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{if(!localStorage.getItem('IndieNexus_sesion'))location.replace('login.html');}catch(e){location.replace('login.html');}</script>
+<style>
+/* Pantalla de carga: misma paleta de colores que el resto de la página */
+[hidden]{display:none!important}
+#carga{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background-color:var(--bg);background-image:radial-gradient(var(--punto) 1.5px,transparent 1.5px);background-size:22px 22px;transition:opacity .6s,visibility .6s}
+#carga.fuera{opacity:0;visibility:hidden}
+.carga-caja{text-align:center}
+.carga-logo{font-family:var(--pix);font-weight:700;font-size:clamp(2.4rem,9vw,4.5rem);color:var(--texto);display:inline-flex;align-items:center}
+.carga-logo span{background:var(--mango);color:var(--tinta);padding:0 10px;margin-left:8px;border:4px solid var(--linea);box-shadow:5px 5px 0 var(--linea);transform:rotate(-3deg)}
+.carga-sub{font-family:var(--pix);margin-top:18px;color:var(--texto-suave);letter-spacing:.1em}
+.barra{width:min(320px,70vw);height:14px;margin:22px auto 0;border:3px solid var(--borde);background:var(--panel-2);box-shadow:3px 3px 0 var(--linea)}
+.barra i{display:block;height:100%;width:0;background:var(--mango);animation:llena 2.4s ease-out forwards}
+@keyframes llena{to{width:100%}}
+.layout{padding-bottom:130px}
+.pagina h3.sec{font-family:var(--pix);font-size:1.3rem;margin:34px 0 18px}
+.tarjeta.sonando{outline:4px solid var(--mango);outline-offset:3px}
+.tarjeta:focus-visible{outline:4px solid var(--mango);outline-offset:3px}
+.pagina .vacio{grid-column:1/-1;padding:24px 0}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:16px;padding:10px 24px;background:var(--panel);border-top:3px solid var(--borde)}
+.ahora{display:flex;align-items:center;gap:12px;min-width:0}
+.mini{width:48px;height:48px;flex:none;border:3px solid var(--linea);border-radius:4px;background:var(--panel-2) center/cover}
+.ahora b,.ahora small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ahora b{font-family:var(--pix);font-size:.85rem}
+.ahora small{color:var(--texto-suave)}
+.centro{display:grid;gap:8px;justify-items:center}
+.ctl{display:flex;align-items:center;gap:12px}
+.ctl .btn-ghost{padding:4px 12px}
+.ctl .play{width:46px;height:42px;background:var(--mango);color:var(--tinta);border:3px solid var(--linea);border-radius:var(--radio);box-shadow:3px 3px 0 var(--linea);font-weight:700}
+.ctl .play:active{transform:translate(3px,3px);box-shadow:none}
+.tiempo{display:flex;align-items:center;gap:10px;width:100%;font-size:.75rem;color:var(--texto-suave)}
+.riel{flex:1;height:12px;border:2px solid var(--linea);border-radius:3px;background:var(--panel-2);overflow:hidden}
+.riel i{display:block;height:100%;width:0;background:var(--fresa)}
+.der{justify-self:end;display:flex;gap:10px;align-items:center}
+.der .fav-btn{position:static;cursor:pointer}
+#aviso{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:30;max-width:90vw;padding:10px 16px;background:var(--papel);color:var(--tinta);border:3px solid var(--linea);border-radius:var(--radio);box-shadow:4px 4px 0 var(--linea);font-weight:600}
+.campo{display:grid;gap:6px;margin-top:10px}
+.campo label{font-size:.85rem;font-weight:600;color:var(--texto-suave)}
+.campo input{padding:9px 12px;border-radius:var(--radio);border:3px solid var(--borde);background:var(--panel-2);outline:none;box-shadow:inset 3px 3px 0 rgba(0,0,0,.18)}
+.campo input:focus{border-color:var(--mango)}
+
+.soltar{display:grid;gap:4px;justify-items:center;text-align:center;margin-top:12px;padding:22px 14px;border:3px dashed var(--borde);border-radius:var(--radio);background:var(--panel-2);cursor:pointer;transition:background .15s,border-color .15s}
+.soltar:hover,.soltar:focus-visible{border-color:var(--mango);background:var(--panel)}
+.soltar span,.soltar small{color:var(--texto-suave)}
+.lista-arch{list-style:none;display:grid;gap:6px;margin-top:10px}
+.lista-arch li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--borde);border-radius:3px;background:var(--panel-2);font-size:.85rem}
+.lista-arch li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista-arch button{border:0;background:none;color:var(--texto-suave);font-weight:700}
+.lista-arch button:hover{color:var(--fresa)}
+.lista-arch img{width:28px;height:28px;object-fit:cover;border:2px solid var(--linea);border-radius:3px}
+.campo input:disabled{opacity:.55}
+body.arrastrando::after{content:"Suelta aquí tus archivos";position:fixed;inset:12px;z-index:90;display:grid;place-items:center;border:4px dashed var(--mango);border-radius:var(--radio);background:rgba(7,5,28,.82);color:#fff;font-family:var(--pix);font-size:1.4rem;pointer-events:none}
+@media(max-width:800px){
+  .topbar{flex-wrap:wrap}.topbar #buscador{order:3;flex-basis:100%;max-width:none}
+  .player{grid-template-columns:1fr auto}.centro .tiempo{display:none}.der{display:none}
+}
+@media(prefers-reduced-motion:reduce){.barra i{animation-duration:.01s}}
+:root{--bg:#0e2a2c;--panel:#123736;--panel-2:#16403f;--texto:#e8f4f1;--texto-suave:#a9c9c3;--borde:#1f5f5a;--linea:#07181a;--punto:rgba(255,209,102,.06);--papel:#f4efe1;--tinta:#07181a;--mango:#ffd166;--fresa:#f08a4b;--menta:#7cf5c4;--radio:14px;--pix:"Familjen Grotesk","Segoe UI",system-ui,sans-serif}
+/* Tema claro: "cartulina crema" con anillos de surcos de vinilo (acompaña al tema oscuro verde y dorado) */
+body.claro{--bg:#f2e7cd;--panel:#fffaf0;--panel-2:#eadcbb;--texto:#17302e;--texto-suave:#5a6b62;--borde:#b79f6a;--linea:#17302e;--punto:rgba(23,48,46,.05);--papel:#fffdf6;--tinta:#17302e;--mango:#e39b25;--fresa:#d4592f;--menta:#2f8f83}
+body{background-image:linear-gradient(160deg,#16403f,#0e2a2c 65%);background-attachment:fixed}
+body.claro{background-image:radial-gradient(circle at 96% -8%,transparent 0 360px,var(--bg) 640px),repeating-radial-gradient(circle at 96% -8%,rgba(23,48,46,.085) 0 1px,transparent 1px 7px);background-attachment:fixed}
+#carga{background-image:linear-gradient(160deg,#16403f,#0e2a2c)}
+body.claro #carga{background-image:radial-gradient(circle at 50% 50%,transparent 0 220px,var(--bg) 560px),repeating-radial-gradient(circle at 50% 50%,rgba(23,48,46,.09) 0 1px,transparent 1px 7px)}
+.carga-disco{width:110px;height:110px;margin:0 auto 20px;display:block;animation:gira 3s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.topbar{background:rgba(14,42,44,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--borde)}
+body.claro .topbar{background:rgba(255,250,240,.88)}
+.logo span,.carga-logo span{border:0;box-shadow:none;transform:none;border-radius:99px;padding:0 12px}
+.hero{border:1px solid var(--borde);border-radius:26px;box-shadow:none}
+.hero-etiqueta{border:0;border-radius:99px;transform:none;padding:3px 14px}
+.filtros,.modal-caja{box-shadow:none;border-width:1px;border-radius:20px}
+.player{border-top:1px solid var(--borde)}
+.btn-primary,.btn-ghost,.ctl .play,.ctl .btn-ghost{border-radius:99px;box-shadow:none}
+.btn-primary,.ctl .play{border:0;background:var(--mango);color:var(--tinta)}
+.btn-ghost{border:2px solid var(--borde);background:transparent}
+.btn-ghost:hover{border-color:var(--mango)}
+.btn-primary:hover,.btn-primary:active,.btn-ghost:hover,.btn-ghost:active,.ctl .play:active{box-shadow:none;transform:none}
+.badge{border-radius:99px}
+.fav-btn{border-radius:50%;border-width:0}
+.barra,.riel{border-radius:99px;border-width:1px;border-color:var(--borde);box-shadow:none}
+.mini{border-radius:10px;border-width:1px}
+#buscador{border-radius:99px;border-width:1px;box-shadow:none}
+.campo input,.filtros select{border-width:1px;border-radius:12px;box-shadow:none}
+.soltar{border-width:2px;border-radius:18px}
+#aviso{border-width:1px;border-radius:99px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.carga-disco{animation:none}}
+
+/* ===== TARJETAS: funda de disco con el vinilo asomando ===== */
+/* Cada celda deja espacio a la derecha para que el disco pueda salir sin tapar a la tarjeta vecina */
+.pagina .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 22px}
+.tarjeta{width:70%;overflow:visible;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:none}
+.tarjeta::before{display:none}
+.tarjeta:hover,.tarjeta:active{transform:none;box-shadow:none}
+.tarjeta:hover{z-index:4}
+.funda{position:relative}
+.funda .fav-btn{top:10px;right:10px}
+.tarjeta .portada{height:auto;aspect-ratio:1/1;z-index:2;border:0;border-radius:6px;box-shadow:0 12px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
+/* Marca circular de la funda (el desgaste que deja un disco al guardarse) */
+.tarjeta .portada::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 62%,rgba(255,255,255,.07) 63% 64.5%,transparent 66%)}
+/* Disco: detrás de la portada, asoma un poco a la derecha */
+.vinilo{position:absolute;z-index:1;top:5%;left:20%;width:90%;aspect-ratio:1/1;border-radius:50%;box-shadow:0 10px 18px rgba(0,0,0,.45);transition:transform .6s cubic-bezier(.22,.8,.3,1)}
+/* El giro es el mismo de la pantalla de carga (gira); queda en pausa hasta que se activa */
+.vinilo svg{display:block;width:100%;height:100%;animation:gira 3s linear infinite;animation-play-state:paused}
+/* Al pasar el mouse (o enfocar con teclado) sale poco más de la mitad del disco y gira */
+.tarjeta:hover .vinilo,.tarjeta:focus-visible .vinilo,.tarjeta.sonando .vinilo{transform:translateX(47%)}
+.tarjeta:hover .vinilo svg,.tarjeta:focus-visible .vinilo svg,body.reproduciendo .tarjeta.sonando .vinilo svg{animation-play-state:running}
+/* Texto debajo de la funda */
+.tarjeta-cuerpo{margin-top:0;padding:14px 2px 0;background:none;border:0;color:var(--texto)}
+.tarjeta .autor{color:var(--texto-suave)}
+.tarjeta .precio.gratis{border:0;border-radius:99px;padding:2px 14px;background:var(--mango);color:var(--tinta)}
+/* Canción en reproducción: borde dorado solo alrededor de la portada */
+.tarjeta.sonando{outline:0}
+.tarjeta.sonando .portada{outline:3px solid var(--mango);outline-offset:3px}
+/* Tarjetas de artista: foto circular, sin disco */
+.tarjeta.artista{width:100%;text-align:center}
+.tarjeta.artista .portada{width:68%;margin:0 auto;border-radius:50%}
+.tarjeta.artista .portada::after{display:none}
+.tarjeta.artista .tarjeta-pie{justify-content:center}
+
+/* ===== MODO CLARO DE MÚSICA ===== */
+body.claro .modal{background:rgba(23,48,46,.55)}
+body.claro .hero{border-color:transparent;box-shadow:0 18px 38px rgba(23,48,46,.28)}
+body.claro .filtros{border-color:#dccb9f;box-shadow:0 12px 28px rgba(23,48,46,.12)}
+body.claro .tarjeta .portada{box-shadow:0 10px 20px rgba(23,48,46,.3),inset 0 0 0 1px rgba(255,255,255,.3)}
+body.claro .vinilo{box-shadow:0 10px 16px rgba(23,48,46,.35)}
+/* El reproductor se queda verde oscuro y dorado incluso en claro, como la base de un tocadiscos */
+body.claro .player{--panel:#0e2a2c;--panel-2:#16403f;--texto:#e8f4f1;--texto-suave:#a9c9c3;--borde:#1f5f5a;--mango:#ffd166;--linea:#07181a;color:var(--texto);box-shadow:0 -10px 30px rgba(23,48,46,.25)}
+</style>
+</head>
+<body class="pag-musica">
+
+<!-- Disco de vinilo reutilizable: las tarjetas lo dibujan con <use href="#vinilo"> (la etiqueta toma los colores --c1 y --c2 de cada tarjeta) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="vinilo" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="98" fill="#07181a"/>
+    <circle cx="100" cy="100" r="90" fill="none" stroke="#1f5f5a" stroke-width="1" opacity=".55"/>
+    <circle cx="100" cy="100" r="82" fill="none" stroke="#1f5f5a" stroke-width="1.6"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#1f5f5a" stroke-width="1" opacity=".55"/>
+    <circle cx="100" cy="100" r="66" fill="none" stroke="#1f5f5a" stroke-width="1.6"/>
+    <circle cx="100" cy="100" r="58" fill="none" stroke="#1f5f5a" stroke-width="1" opacity=".55"/>
+    <circle cx="100" cy="100" r="50" fill="none" stroke="#1f5f5a" stroke-width="1.6"/>
+    <path d="M100 100 L100 4 A96 96 0 0 1 168 32 Z" fill="#fff" opacity=".07"/>
+    <path d="M100 100 L100 196 A96 96 0 0 1 32 168 Z" fill="#fff" opacity=".07"/>
+    <circle cx="100" cy="100" r="34" style="fill:var(--c1,#ffd166)"/>
+    <path d="M100 100 L100 66 A34 34 0 0 1 129 83 Z" style="fill:var(--c2,#e9a93a)" opacity=".85"/>
+    <circle cx="100" cy="100" r="5" fill="#07181a"/>
+  </symbol>
+</svg>
+
+<div id="carga" role="status" aria-live="polite">
+  <div class="carga-caja">
+    <svg class="carga-disco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#07181a"/><circle cx="100" cy="100" r="76" fill="none" stroke="#1f5f5a" stroke-width="2"/><circle cx="100" cy="100" r="62" fill="none" stroke="#1f5f5a" stroke-width="2"/><circle cx="100" cy="100" r="48" fill="none" stroke="#1f5f5a" stroke-width="2"/><circle cx="100" cy="100" r="30" fill="#ffd166"/><path d="M100 100 L100 70 A30 30 0 0 1 126 85z" fill="#e9a93a"/><circle cx="100" cy="100" r="5" fill="#07181a"/></svg>
+    <div class="carga-logo">Indie<span>Nexus</span></div>
+    <p class="carga-sub">Cargando música…</p>
+    <div class="barra"><i></i></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <a href="musica.html" class="logo">Indie<span>Nexus</span></a>
+  <input type="search" id="buscador" placeholder="Busca canciones, álbumes o artistas..." aria-label="Buscar música">
+  <nav class="acciones">
+    <a href="bienvenida.html" class="btn-ghost" title="Pantalla de inicio" style="text-decoration:none;color:inherit">🏠 Inicio</a>
+    <button type="button" id="abrirAgregar" class="btn-ghost" title="Agregar una canción">+ Archivos Locales (BETA)</button>
+    <button type="button" id="btnTema" class="btn-ghost" title="Cambiar tema">🌙</button>
+    <button type="button" id="btnSalir" class="btn-ghost" title="Cerrar sesión">⎋ Salir</button>
+  </nav>
+</header>
+
+<section class="hero" id="hero" aria-label="Canciones destacadas">
+  <div class="hero-fondo" id="heroFondo" aria-hidden="true"></div>
+  <img class="hero-arte" id="heroArte" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true">
+  <div class="hero-texto">
+    <p class="hero-etiqueta">Destacada de la semana</p>
+    <h1 id="heroTitulo"></h1>
+    <p id="heroDescripcion"></p>
+    <button class="btn-primary" id="heroBoton">▶ Escuchar</button>
+  </div>
+  <button type="button" class="hero-flecha prev" id="heroPrev" aria-label="Canción anterior"><svg viewBox="0 0 10 14" width="12" height="16" aria-hidden="true" shape-rendering="crispEdges" class="vol"><polygon points="1,0 9,7 1,14" fill="currentColor"/></svg></button>
+  <button type="button" class="hero-flecha next" id="heroNext" aria-label="Canción siguiente"><svg viewBox="0 0 10 14" width="12" height="16" aria-hidden="true" shape-rendering="crispEdges"><polygon points="1,0 9,7 1,14" fill="currentColor"/></svg></button>
+</section>
+
+<main class="layout pagina">
+  <aside class="filtros">
+    <h2>Filtros</h2>
+    <label for="filtroArtista">Artista</label>
+    <select id="filtroArtista"></select>
+    <label for="filtroMostrar">Mostrar</label>
+    <select id="filtroMostrar">
+      <option value="todas">Todas las canciones</option>
+      <option value="fav">Solo favoritas</option>
+    </select>
+    <label for="filtroOrden">Ordenar por</label>
+    <select id="filtroOrden">
+      <option value="original">Orden original</option>
+      <option value="nombre">Nombre (A-Z)</option>
+      <option value="artista">Artista (A-Z)</option>
+    </select>
+    <button class="btn-ghost" id="limpiar">Limpiar filtros</button>
+
+    <div class="locales-caja">
+      <h3>Mis canciones</h3>
+      <p>Agrega canciones desde tu computador. Solo las escuchas tú, en este navegador.</p>
+      <div class="soltar" id="soltarLateral" tabindex="0" role="button" aria-label="Arrastra tus canciones aquí o haz clic para elegirlas">
+        <strong>Arrastra aquí tus canciones</strong>
+        <span>o haz clic para elegir archivos</span>
+        <small>.mp3 .ogg .wav .m4a · Imagen: .jpg .png .webp</small>
+      </div>
+    </div>
+  </aside>
+  <section class="contenido">
+    <div class="cabecera-lista"><h2>Todas las canciones</h2><span id="resultados"></span></div>
+    <div class="grid" id="filaNuevos"></div>
+    <h3 class="sec">Artistas</h3>
+    <div class="grid" id="filaArtistas"></div>
+  </section>
+</main>
+
+<footer class="player" aria-label="Reproductor">
+  <div class="ahora">
+    <div class="mini" id="miniArte"></div>
+    <div><b id="pTitulo">Elige una canción</b><small id="pArtista">—</small></div>
+  </div>
+  <div class="centro">
+    <div class="ctl">
+      <button id="prev" class="btn-ghost" aria-label="Anterior">⏮</button>
+      <button id="play" class="play" aria-label="Reproducir">▶</button>
+      <button id="next" class="btn-ghost" aria-label="Siguiente">⏭</button>
+    </div>
+    <div class="tiempo"><span id="t0">0:00</span><div class="riel"><i id="progreso"></i></div><span id="t1">0:00</span></div>
+  </div>
+  <div class="der"><button class="fav-btn" id="pFav" aria-label="Marcar como favorita">♡</button></div>
+</footer>
+
+<div id="aviso" role="status" hidden></div>
+
+<div class="modal" id="modalAdd" hidden>
+  <form class="modal-caja caja-chica" id="formAdd" novalidate role="dialog" aria-modal="true" aria-labelledby="addTitulo">
+    <button type="button" class="cerrar" id="addCerrar" aria-label="Cerrar">✕</button>
+    <div class="modal-info">
+      <h2 id="addTitulo">Archivos Locales</h2>
+      <div class="soltar" id="soltar" tabindex="0" role="button" aria-label="Arrastra tus archivos aquí o toca para elegirlos">
+        <strong>Arrastra aquí tus canciones y su imagen</strong>
+        <span>o toca para elegir archivos de tu computador</span>
+        <small>Música: .mp3 .ogg .wav .m4a · Imagen: .jpg .png .webp</small>
+      </div>
+      <input type="file" id="archivos" multiple accept="audio/*,image/*" hidden>
+      <ul class="lista-arch" id="listaArch"></ul>
+      <div class="campo"><label for="addT">Título</label><input id="addT" type="text" maxlength="60" placeholder="Nombre de la canción"></div>
+      <div class="campo"><label for="addA">Artista</label><input id="addA" type="text" maxlength="40" placeholder="Nombre del artista"></div>
+      <p class="error" id="addError" role="alert" hidden></p>
+      <div class="modal-botones">
+        <button type="submit" class="btn-primary">Agregar y reproducir</button>
+        <button type="button" class="btn-ghost" id="addBorrar">Borrar mis canciones</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+/* ===== AQUÍ PONES TU MÚSICA =====
+   t: título | a: artista | img: portada | audio: link del mp3 | c: colores si no hay imagen
+   img y audio pueden ser un link (https://...) o un archivo de tu carpeta (img/portada.jpg, audio/tema.mp3)
+   Si dejas audio:"" la canción es de prueba: no suena, solo avanza el reloj (d = segundos). 
+   Por si quieren probar de poner varias canciones ahi les deje el tutorial como funciona */
+var BASE = [
+  {t:"St. Solis",a:"Faker",img:"https://i1.sndcdn.com/artworks-5fws1wlffpXYuXYj-y9sXow-t500x500.jpg",audio:"",d:214,c:["#ff2e97","#7b2cff"]},
+  {t:"Follow God",a:"Kanye West",img:"https://swarthmorephoenix.com/wp-content/uploads/2019/11/Kanye_West_-_Jesus_Is_King.png",audio:"audio/followgod.mp3",d:187,c:["#18f0ff","#2a6bff"]},
+  {t:"Airbag",a:"Radiohead",img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7LMR-f6HM_wHtE4GYES7LhhGpDRU7EdZj6LeYbUXCjg&s=10",audio:"audio/airbag.mp3",d:243,c:["#ff9a3c","#ff2e97"]},
+  {t:"RHYNO (prod. by Guy-Manuel de Homem-Christo) ",a:"Travis Scott",img:"https://media.gtaboom.com/media/images/3b/74/travis-scott-rhyno-campaign-artwork-full.jpg",audio:"audio/ryno.mp3",d:201,c:["#7b2cff","#18f0ff"]},
+  {t:"Sexy Magic",a:"CA7RIEL & Paco Amoroso",img:"https://pbs.twimg.com/media/HSRRrB_W0AEEWE2.jpg",audio:"audio/sexy.mp3",d:176,c:["#ff2e97","#ff9a3c"]},
+  {t:"Weird Fishes / Arpeggi",a:"Radiohead",img:"https://cdn-images.dzcdn.net/images/cover/a175af9b7d329bc678cb4d26fc13d6de/1900x1900-000000-80-0-0.jpg",audio:"audio/fishes.mp3",d:229,c:["#2a6bff","#ff2e97"]},
+  {t:"Macacoa 2000",a:"Rauw Alejandro",img:"https://pbs.twimg.com/media/HSTqvBHbQAAoBjW.jpg",audio:"audio/rau.mp3",d:198,c:["#ff9a3c","#7b2cff"]},
+  {t:"DON'T BE DUMB / TRIP BABY",a:"A$AP ROCKY",img:"https://i1.sndcdn.com/artworks-F1s3cQhVaann-0-t500x500.jpg",audio:"audio/dumb.mp3",d:255,c:["#18f0ff","#ff9a3c"]}
+];
+var ARTISTAS_BASE = [
+  {n:"Kanye West",img:"https://charts-static.billboard.com/img/2003/03/kanye-west-0wf-344x344.jpg",c:["#ff2e97","#7b2cff"]},{n:"Radiohead",img:"https://cdn-images.dzcdn.net/images/artist/0d58cfbc90f2e776608bcdc0c45a4711/1900x1900-000000-80-0-0.jpg",c:["#18f0ff","#2a6bff"]},
+  {n:"Travis Scott",img:"https://i.scdn.co/image/ab6761610000517419c2790744c792d05570bb71",c:["#ff9a3c","#ff2e97"]},{n:"Daft Punk",img:"https://cdn-images.dzcdn.net/images/artist/638e69b9caaf9f9f3f8826febea7b543/1900x1900-000000-80-0-0.jpg",c:["#7b2cff","#ff9a3c"]}
+];
+/* ===== De aquí para abajo no hace falta modificar nada para agregar canciones ===== */
+
+var PARES = [["#ff2e97","#7b2cff"],["#18f0ff","#2a6bff"],["#ff9a3c","#ff2e97"],["#7b2cff","#18f0ff"]];
+var PROPIAS = [];
+try { PROPIAS = JSON.parse(localStorage.getItem('indienexus_musica_propia') || '[]'); } catch (_) {}
+var CANCIONES = BASE.concat(PROPIAS);
+var favs = {}, actual = -1, sonando = false, seg = 0, timer = null, avisoT = null;
+try { favs = JSON.parse(localStorage.getItem('indienexus_fav_musica') || '{}'); } catch (_) {}
+var aud = new Audio();
+aud.preload = 'metadata';
+
+function $(id){ return document.getElementById(id); }
+function leer(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function fondo(o){
+  var g = 'linear-gradient(135deg,' + o.c[0] + ',' + o.c[1] + ')';
+  if (!o.img) return g;
+  return "url('" + o.img.replace(/'/g,'%27').replace(/"/g,'%22') + "') center/cover, " + g;
+}
+function aviso(txt){
+  var a = $('aviso'); clearTimeout(avisoT);
+  a.textContent = txt; a.hidden = !txt;
+  if (txt) avisoT = setTimeout(function(){ a.hidden = true; }, 4500);
+}
+function guardarPropias(){ try { localStorage.setItem('indienexus_musica_propia', JSON.stringify(PROPIAS.filter(function(p){ return !p.local; }))); } catch (_) {} }
+function guardarFavs(){ try { localStorage.setItem('indienexus_fav_musica', JSON.stringify(favs)); } catch (_) {} }
+function artistas(){
+  var l = ARTISTAS_BASE.slice();
+  PROPIAS.forEach(function(p){
+    if (!l.some(function(x){ return x.n === p.a; })) l.push({n:p.a, img:p.img, c:p.c});
+  });
+  return l;
+}
+
+/* Tarjetas: mismas clases que las de juegos */
+function portada(o, texto){
+  return '<div class="portada"><span class="inicial">' + esc(texto.charAt(0)) + '</span>' +
+    (o.img ? '<img src="' + esc(o.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</div>';
+}
+function tarjeta(c, i){
+  return '<article class="tarjeta' + (i === actual ? ' sonando' : '') + '" style="--c1:' + c.c[0] + ';--c2:' + c.c[1] + '" data-i="' + i + '" tabindex="0" role="button" aria-label="Reproducir ' + esc(c.t) + '">' +
+    '<div class="funda">' +
+    '<span class="vinilo" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#vinilo"/></svg></span>' +
+    '<button class="fav-btn' + (favs[i] ? ' activo' : '') + '" data-fav="' + i + '" aria-label="Favorita">' + (favs[i] ? '♥' : '♡') + '</button>' +
+    portada(c, c.t) +
+    '</div>' +
+    '<div class="tarjeta-cuerpo"><h3>' + esc(c.t) + '</h3><p class="autor">' + esc(c.a) + '</p>' +
+    '<div class="tarjeta-pie"><span class="precio gratis">▶ Escuchar</span></div></div></article>';
+}
+function tarjetaArtista(x){
+  return '<article class="tarjeta artista" style="--c1:' + x.c[0] + ';--c2:' + x.c[1] + '" data-artista="' + esc(x.n) + '" tabindex="0" role="button" aria-label="Ver canciones de ' + esc(x.n) + '">' +
+    portada(x, x.n) +
+    '<div class="tarjeta-cuerpo"><h3>' + esc(x.n) + '</h3><p class="autor">Artista</p>' +
+    '<div class="tarjeta-pie"><span class="precio">Ver canciones</span></div></div></article>';
+}
+
+var heroI = 0, nArt = -1;
+function pintarHero(){
+  if (heroI >= CANCIONES.length) heroI = 0;
+  var c = CANCIONES[heroI], im = $('heroArte');
+  $('heroTitulo').textContent = c.t;
+  $('heroDescripcion').textContent = c.a;
+  $('heroFondo').style.background = fondo(c);
+  if (c.img) { if (im.getAttribute('src') !== c.img) im.src = c.img; im.hidden = false; } else { im.hidden = true; }
+}
+function llenarArtistas(){
+  var l = artistas(), sel = $('filtroArtista'), v = sel.value || 'todos';
+  if (l.length === nArt) return;
+  nArt = l.length;
+  sel.innerHTML = '<option value="todos">Todos los artistas</option>' + l.map(function(x){ return '<option value="' + esc(x.n) + '">' + esc(x.n) + '</option>'; }).join('');
+  sel.value = v; if (sel.value !== v) sel.value = 'todos';
+}
+function pintar(){
+  llenarArtistas();
+  var q = $('buscador').value.trim().toLowerCase(), art = $('filtroArtista').value;
+  var soloFav = $('filtroMostrar').value === 'fav', ord = $('filtroOrden').value, lista = [];
+  CANCIONES.forEach(function(c, i){
+    if (q && (c.t + ' ' + c.a).toLowerCase().indexOf(q) < 0) return;
+    if (art !== 'todos' && c.a !== art) return;
+    if (soloFav && !favs[i]) return;
+    lista.push(i);
+  });
+  if (ord === 'nombre') lista.sort(function(a, b){ return CANCIONES[a].t.localeCompare(CANCIONES[b].t); });
+  if (ord === 'artista') lista.sort(function(a, b){ return CANCIONES[a].a.localeCompare(CANCIONES[b].a); });
+  $('filaNuevos').innerHTML = lista.map(function(i){ return tarjeta(CANCIONES[i], i); }).join('') || '<p class="vacio">No hay canciones con esos filtros. Prueba quitando alguno.</p>';
+  $('filaArtistas').innerHTML = artistas().filter(function(x){ return !q || x.n.toLowerCase().indexOf(q) > -1; }).map(tarjetaArtista).join('') || '<p class="vacio">No hay artistas con esa búsqueda.</p>';
+  $('resultados').textContent = lista.length + (lista.length === 1 ? ' canción' : ' canciones');
+  pintarHero();
+}
+
+function actualizarPlayer(){
+  var c = CANCIONES[actual];
+  if (!c) return;
+  document.body.classList.toggle('reproduciendo', sonando);   // el disco de la canción actual gira solo mientras suena
+  $('pTitulo').textContent = c.t; $('pArtista').textContent = c.a;
+  $('miniArte').style.background = fondo(c);
+  $('t1').textContent = c.audio ? '0:00' : fmt(c.d);
+  $('pFav').textContent = favs[actual] ? '♥' : '♡';
+  $('pFav').classList.toggle('activo', !!favs[actual]);
+  $('play').textContent = sonando ? '⏸' : '▶';
+  $('play').setAttribute('aria-label', sonando ? 'Pausar' : 'Reproducir');
+}
+
+function tic(){
+  var c = CANCIONES[actual];
+  if (!c || c.audio) return;
+  seg++;
+  if (seg >= c.d) { siguiente(1); return; }
+  $('t0').textContent = fmt(seg);
+  $('progreso').style.width = (seg / c.d * 100) + '%';
+}
+
+function falloAudio(){
+  sonando = false; actualizarPlayer();
+  aviso('No se pudo reproducir. Revisa que el link sea directo a un archivo .mp3');
+}
+aud.addEventListener('timeupdate', function(){
+  var c = CANCIONES[actual];
+  if (!c || !c.audio || !aud.duration) return;
+  $('t0').textContent = fmt(Math.floor(aud.currentTime));
+  $('progreso').style.width = (aud.currentTime / aud.duration * 100) + '%';
+});
+aud.addEventListener('loadedmetadata', function(){ if (CANCIONES[actual] && CANCIONES[actual].audio) $('t1').textContent = fmt(Math.floor(aud.duration)); });
+aud.addEventListener('ended', function(){ siguiente(1); });
+aud.addEventListener('error', function(){ if (aud.getAttribute('src')) falloAudio(); });
+
+function reproducir(i){
+  var c = CANCIONES[i];
+  actual = i; seg = 0; sonando = true;
+  clearInterval(timer); aud.pause();
+  $('t0').textContent = '0:00'; $('progreso').style.width = '0';
+  aviso('');
+  if (c.audio) {
+    aud.src = c.audio;
+    aud.play().catch(function(e){ if (e.name !== 'AbortError') falloAudio(); });
+  } else {
+    timer = setInterval(tic, 1000);
+  }
+  actualizarPlayer(); pintar();
+}
+function alternar(){
+  if (actual < 0) { reproducir(0); return; }
+  var c = CANCIONES[actual];
+  sonando = !sonando;
+  if (c.audio) {
+    if (sonando) aud.play().catch(function(e){ if (e.name !== 'AbortError') falloAudio(); }); else aud.pause();
+  } else {
+    clearInterval(timer); if (sonando) timer = setInterval(tic, 1000);
+  }
+  actualizarPlayer();
+}
+function siguiente(d){ reproducir((actual + d + CANCIONES.length) % CANCIONES.length); }
+function alternarFav(i){
+  if (favs[i]) delete favs[i]; else favs[i] = 1;
+  guardarFavs(); actualizarPlayer(); pintar();
+}
+
+document.querySelector('.pagina').addEventListener('click', function(e){
+  var f = e.target.closest('.fav-btn');
+  if (f) { alternarFav(+f.dataset.fav); return; }
+  var b = e.target.closest('.tarjeta'); if (!b) return;
+  if (b.dataset.artista) { $('filtroArtista').value = b.dataset.artista; pintar(); $('filaNuevos').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  reproducir(+b.dataset.i);
+});
+document.querySelector('.pagina').addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && e.target.classList.contains('tarjeta')) e.target.click();
+});
+$('buscador').addEventListener('input', pintar);
+['filtroArtista','filtroMostrar','filtroOrden'].forEach(function(id){ $(id).addEventListener('change', pintar); });
+$('limpiar').addEventListener('click', function(){
+  $('buscador').value = ''; $('filtroArtista').value = 'todos'; $('filtroMostrar').value = 'todas'; $('filtroOrden').value = 'original'; pintar();
+});
+$('heroPrev').addEventListener('click', function(){ heroI = (heroI - 1 + CANCIONES.length) % CANCIONES.length; pintarHero(); });
+$('heroNext').addEventListener('click', function(){ heroI = (heroI + 1) % CANCIONES.length; pintarHero(); });
+$('heroBoton').addEventListener('click', function(){ reproducir(heroI); });
+$('play').addEventListener('click', alternar);
+$('next').addEventListener('click', function(){ siguiente(1); });
+$('prev').addEventListener('click', function(){ siguiente(-1); });
+$('pFav').addEventListener('click', function(){ if (actual >= 0) alternarFav(actual); });
+
+function aplicarTema(){
+  var claro = leer('IndieNexus_tema', 'oscuro') === 'claro';
+  document.body.classList.toggle('claro', claro);
+  $('btnTema').textContent = claro ? '☀️' : '🌙';
+}
+$('btnTema').addEventListener('click', function(){
+  var nuevo = leer('IndieNexus_tema', 'oscuro') === 'claro' ? 'oscuro' : 'claro';
+  try { localStorage.setItem('IndieNexus_tema', JSON.stringify(nuevo)); } catch (_) {}
+  aplicarTema();
+});
+$('btnSalir').addEventListener('click', function(){
+  try { localStorage.removeItem('IndieNexus_sesion'); } catch (_) {}
+  location.href = 'login.html';
+});
+
+/* ESTO ES PARA LOS ARCHIVOS LOCALES NO LO TOQUEN NO TOCAR */
+function errorAdd(t){ $('addError').textContent = t; $('addError').hidden = !t; }
+function abrirModal(){ errorAdd(''); $('modalAdd').hidden = false; $('addT').focus(); }
+function cerrarModal(){ $('modalAdd').hidden = true; }
+$('abrirAgregar').addEventListener('click', abrirModal);
+$('addCerrar').addEventListener('click', cerrarModal);
+$('modalAdd').addEventListener('click', function(e){ if (e.target === this) cerrarModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cerrarModal(); });
+
+/* Base de datos del navegador (IndexedDB): aquí se guardan los archivos que se arrastran pero como no tenemos base de datos pues xd lol tt */
+var DB = null;
+function abrirDB(){
+  return new Promise(function(res){
+    if (!window.indexedDB) { res(null); return; }
+    var r = indexedDB.open('IndieNexusMusica', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('canciones', {keyPath:'id'}); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ res(null); };
+  });
+}
+function dbPedir(modo, fn){
+  return new Promise(function(res, rej){
+    if (!DB) { rej(new Error('sin db')); return; }
+    var tx = DB.transaction('canciones', modo), pedido = fn(tx.objectStore('canciones'));
+    tx.oncomplete = function(){ res(pedido && pedido.result); };
+    tx.onerror = tx.onabort = function(){ rej(tx.error); };
+  });
+}
+function desdeRegistro(r){
+  return {id:r.id, t:r.t, a:r.a, c:r.c, local:true, audio:URL.createObjectURL(r.audio), img:r.img ? URL.createObjectURL(r.img) : ''};
+}
+abrirDB().then(function(db){
+  DB = db;
+  return db ? dbPedir('readonly', function(st){ return st.getAll(); }) : [];
+}).then(function(regs){
+  if (!regs || !regs.length) return;
+  regs.sort(function(a, b){ return a.id - b.id; }).forEach(function(r){ var p = desdeRegistro(r); PROPIAS.push(p); CANCIONES.push(p); });
+  pintar();
+}).catch(function(){});
+
+/* Archivos elegidos (antes de agregarlos) */
+var selAudio = [], selImg = null;
+var EXT_A = /\.(mp3|ogg|wav|m4a|aac|flac|opus|weba)$/i, EXT_I = /\.(jpe?g|png|webp|gif|avif)$/i;
+function esAudio(f){ return /^audio\//.test(f.type) || EXT_A.test(f.name); }
+function esImg(f){ return /^image\//.test(f.type) || EXT_I.test(f.name); }
+function sinExt(n){ return n.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim(); }
+
+function pintarLista(){
+  var h = selAudio.map(function(f, i){ return '<li><span>🎵 ' + esc(f.name) + '</span><button type="button" data-q="a' + i + '" aria-label="Quitar">✕</button></li>'; }).join('');
+  if (selImg) h += '<li><img src="' + selImg.url + '" alt=""><span>' + esc(selImg.file.name) + '</span><button type="button" data-q="i" aria-label="Quitar">✕</button></li>';
+  $('listaArch').innerHTML = h;
+  var varios = selAudio.length > 1;
+  $('addT').disabled = varios;
+  $('addT').placeholder = varios ? 'Se usa el nombre de cada archivo' : 'Nombre de la canción';
+  if (varios) $('addT').value = '';
+  else if (selAudio.length === 1 && !$('addT').value.trim()) $('addT').value = sinExt(selAudio[0].name);
+}
+function limpiarSeleccion(){
+  if (selImg) URL.revokeObjectURL(selImg.url);
+  selAudio = []; selImg = null; pintarLista();
+}
+function recibir(files){
+  var ignorados = 0;
+  Array.prototype.forEach.call(files, function(f){
+    if (esAudio(f)) selAudio.push(f);
+    else if (esImg(f)) { if (selImg) URL.revokeObjectURL(selImg.url); selImg = {file:f, url:URL.createObjectURL(f)}; }
+    else ignorados++;
+  });
+  pintarLista();
+  errorAdd(ignorados ? 'Se ignoraron ' + ignorados + ' archivo(s) que no son música ni imagen.' : '');
+}
+$('soltarLateral').addEventListener('click', function(){ abrirModal(); });
+$('soltarLateral').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirModal(); } });
+['dragenter','dragover'].forEach(function(ev){ $('soltarLateral').addEventListener(ev, function(e){ if (conArchivos(e)) { e.preventDefault(); this.style.borderColor = 'var(--mango)'; } }); });
+['dragleave','drop'].forEach(function(ev){ $('soltarLateral').addEventListener(ev, function(){ this.style.borderColor = ''; }); });
+$('soltar').addEventListener('click', function(){ $('archivos').click(); });
+$('soltar').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('archivos').click(); } });
+$('archivos').addEventListener('change', function(){ recibir(this.files); this.value = ''; });
+$('listaArch').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var q = b.dataset.q;
+  if (q === 'i') { URL.revokeObjectURL(selImg.url); selImg = null; }
+  else { selAudio.splice(+q.slice(1), 1); if (selAudio.length !== 1) $('addT').value = ''; }
+  pintarLista();
+});
+
+/* Arrastrar y soltar en cualquier parte de la página */
+var contDrag = 0;
+function conArchivos(e){ return !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1; }
+window.addEventListener('dragenter', function(e){ if (!conArchivos(e)) return; e.preventDefault(); contDrag++; document.body.classList.add('arrastrando'); });
+window.addEventListener('dragover', function(e){ if (conArchivos(e)) e.preventDefault(); });
+window.addEventListener('dragleave', function(e){
+  if (!conArchivos(e)) return;
+  contDrag = Math.max(0, contDrag - 1);
+  if (!contDrag) document.body.classList.remove('arrastrando');
+});
+window.addEventListener('drop', function(e){
+  if (!conArchivos(e)) return;
+  e.preventDefault(); contDrag = 0; document.body.classList.remove('arrastrando');
+  abrirModal(); recibir(e.dataTransfer.files);
+});
+
+$('formAdd').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!selAudio.length) { errorAdd('Arrastra al menos una canción.'); return; }
+  var art = $('addA').value.trim() || 'Artista desconocido', titulo = $('addT').value.trim(), unico = selAudio.length === 1;
+  var nuevos = selAudio.map(function(f, k){
+    return {id:Date.now() + k, t:(unico && titulo) ? titulo : sinExt(f.name), a:art, c:PARES[(PROPIAS.length + k) % PARES.length], audio:f, img:selImg ? selImg.file : null};
+  });
+  var primero = CANCIONES.length, fallo = false;
+  var guardado = DB ? Promise.all(nuevos.map(function(r){ return dbPedir('readwrite', function(st){ return st.put(r); }); })) : Promise.reject(new Error('sin db'));
+  guardado.catch(function(){ fallo = true; }).then(function(){
+    nuevos.forEach(function(r){ var p = desdeRegistro(r); PROPIAS.push(p); CANCIONES.push(p); });
+    $('formAdd').reset(); limpiarSeleccion(); cerrarModal();
+    reproducir(primero);
+    if (fallo) aviso('No se pudieron guardar en el navegador: sonarán hasta que cierres la página.');
+  });
+});
+
+$('addBorrar').addEventListener('click', function(){
+  if (!PROPIAS.length) { errorAdd('Todavía no has agregado canciones.'); return; }
+  if (!confirm('¿Borrar todas las canciones que agregaste?')) return;
+  aud.pause(); clearInterval(timer);
+  PROPIAS.forEach(function(p){ if (p.local) { URL.revokeObjectURL(p.audio); if (p.img) URL.revokeObjectURL(p.img); } });
+  if (DB) dbPedir('readwrite', function(st){ return st.clear(); }).catch(function(){});
+  Object.keys(favs).forEach(function(k){ if (+k >= BASE.length) delete favs[k]; });
+  guardarFavs();
+  PROPIAS = []; CANCIONES = BASE.slice(); guardarPropias();
+  actual = -1; sonando = false; seg = 0; document.body.classList.remove('reproduciendo');
+  $('pTitulo').textContent = 'Elige una canción'; $('pArtista').textContent = '—';
+  $('miniArte').style.background = ''; $('pFav').textContent = '♡'; $('pFav').classList.remove('activo');
+  $('play').textContent = '▶'; $('t0').textContent = '0:00'; $('t1').textContent = '0:00'; $('progreso').style.width = '0';
+  cerrarModal(); pintar();
+});
+
+aplicarTema();
+pintar();
+setTimeout(function(){ $('carga').classList.add('fuera'); }, 2600);
+</script>
+
+<style>
+/* Cortina hacia Inicio: tres barras que bajan (la inversa de la salida de la pantalla de carga de bienvenida) */
+#cortinaInicio{position:fixed;inset:0;z-index:200;display:flex;pointer-events:none;visibility:hidden}
+#cortinaInicio.baja{pointer-events:auto;visibility:visible}
+#cortinaInicio .ci-tira{flex:1;transform:translateY(-101%);border-bottom:6px solid var(--ci);background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:22px 22px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#cortinaInicio .ci-tira:nth-child(1){--ci:#7cf5c4;background-color:#1a1030}
+#cortinaInicio .ci-tira:nth-child(2){--ci:#ffd166;background-color:#0e2a2c;transition-delay:.1s}
+#cortinaInicio .ci-tira:nth-child(3){--ci:#efe3c8;background-color:#2a1d12;transition-delay:.2s}
+#cortinaInicio.baja .ci-tira{transform:none}
+@media(prefers-reduced-motion:reduce){#cortinaInicio .ci-tira{transition:none}}
+</style>
+<div id="cortinaInicio" aria-hidden="true"><div class="ci-tira"></div><div class="ci-tira"></div><div class="ci-tira"></div></div>
+<script>
+(function(){
+  var c=document.getElementById('cortinaInicio'),yendo=false,quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href="bienvenida.html"]');
+    if(!a||yendo||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();yendo=true;
+    try{sessionStorage.setItem('IndieNexus_cortina','1')}catch(x){}
+    c.classList.add('baja');
+    setTimeout(function(){location.href=a.getAttribute('href')},quieto?0:850);
+  },true);
+  window.addEventListener('pageshow',function(e){if(e.persisted){c.classList.remove('baja');yendo=false}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>IndieNexus — Juegos indie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{if(!localStorage.getItem('IndieNexus_sesion'))location.replace('login.html');}catch(e){location.replace('login.html');}</script>
+</head>
+<body>
+
+  <div id="carga" role="status" aria-live="polite">
+    <div class="carga-caja">
+      <div class="carga-logo">Indie<span>Nexus</span></div>
+      <p class="carga-sub">Cargando juegos…</p>
+      <div class="barra"><i></i></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a href="#" class="logo" id="logo">Indie<span>Nexus</span></a>
+
+    <input type="search" id="buscador" placeholder="Busca juegos, autores o etiquetas..." aria-label="Buscar">
+
+    <nav class="acciones">
+      <a href="bienvenida.html" class="btn-ghost" title="Pantalla de inicio" style="text-decoration:none;color:inherit">🏠 Inicio</a>
+      <button id="btnFavoritos" class="btn-ghost" title="Ver favoritos">♥ Favoritos <span id="contadorFav" class="badge">0</span></button>
+      <button id="btnSoporte" class="btn-ghost" title="Contacto y soporte">🎧 Soporte</button>
+      <button id="btnLogros" class="btn-ghost" title="Ver logros">🏆 Logros <span id="contadorLogros" class="badge">0</span></button>
+      <button id="btnTema" class="btn-ghost" title="Cambiar tema">🌙</button>
+      <button id="btnSalir" class="btn-ghost" title="Cerrar sesión">⎋ Salir</button>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Juegos destacados">
+    <div class="hero-fondo" id="heroFondo" aria-hidden="true"></div>
+    <img class="hero-arte" id="heroArte" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true">
+
+    <div class="hero-texto" id="heroTexto">
+      <p class="hero-etiqueta">Destacados de la semana</p>
+      <h1 id="heroTitulo"></h1>
+      <p id="heroDescripcion"></p>
+      <button class="btn-primary" id="heroBoton">Ver juego</button>
+    </div>
+
+    <button type="button" class="hero-flecha prev" id="heroPrev" aria-label="Destacado anterior"><svg viewBox="0 0 10 14" width="12" height="16" aria-hidden="true" shape-rendering="crispEdges" class="vol"><polygon points="1,0 9,7 1,14" fill="currentColor"/></svg></button>
+    <button type="button" class="hero-flecha next" id="heroNext" aria-label="Destacado siguiente"><svg viewBox="0 0 10 14" width="12" height="16" aria-hidden="true" shape-rendering="crispEdges"><polygon points="1,0 9,7 1,14" fill="currentColor"/></svg></button>
+  </section>
+
+  <main class="layout">
+    <aside class="filtros">
+      <h2>Filtros</h2>
+
+      <label for="filtroGenero">Género</label>
+      <select id="filtroGenero"></select>
+
+      <label for="filtroPlataforma">Plataforma</label>
+      <select id="filtroPlataforma"></select>
+
+      <label for="filtroPrecio">Precio</label>
+      <select id="filtroPrecio">
+        <option value="todos">Todos</option>
+        <option value="gratis">Gratis</option>
+        <option value="pago">De pago</option>
+      </select>
+
+      <label for="orden">Ordenar por</label>
+      <select id="orden">
+        <option value="madurez">De más maduros a infantiles</option>
+        <option value="popular">Más populares</option>
+        <option value="reciente">Más recientes</option>
+        <option value="nombre">Nombre (A-Z)</option>
+        <option value="precioAsc">Precio: menor a mayor</option>
+        <option value="precioDesc">Precio: mayor a menor</option>
+      </select>
+
+      <button class="btn-ghost" id="limpiar">Limpiar filtros</button>
+
+      <div class="locales-caja">
+        <h3>Mis juegos</h3>
+        <p>Agrega juegos desde tu computador. Solo los ves tú, en este navegador.</p>
+        <button type="button" class="btn-ghost" id="abrirLocales">+ Archivos Locales (BETA)</button>
+      </div>
+    </aside>
+
+    <section class="contenido">
+      <div class="cabecera-lista">
+        <h2 id="tituloLista">Todos los juegos</h2>
+        <span id="resultados"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+
+      <p id="vacio" class="vacio" hidden>No encontramos juegos con esos filtros. Prueba quitando alguno.</p>
+    </section>
+  </main>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <button class="cerrar" id="cerrarModal" aria-label="Cerrar">✕</button>
+      <div class="carrusel" id="carrusel" role="region" aria-roledescription="carrusel" aria-label="Imágenes del juego">
+        <div class="carrusel-ventana" id="carruselVentana">
+          <div class="carrusel-pista" id="carruselPista"></div>
+        </div>
+        <button class="carrusel-flecha prev" id="carruselPrev" aria-label="Imagen anterior">‹</button>
+        <button class="carrusel-flecha next" id="carruselNext" aria-label="Imagen siguiente">›</button>
+        <span class="carrusel-contador" id="carruselContador" aria-live="polite"></span>
+        <div class="carrusel-puntos" id="carruselPuntos"></div>
+      </div>
+      <div class="modal-info">
+        <h2 id="modalTitulo"></h2>
+        <p class="modal-autor" id="modalAutor"></p>
+        <div class="etiquetas" id="modalEtiquetas"></div>
+        <p id="modalDescripcion"></p>
+        <ul class="datos" id="modalDatos"></ul>
+        <section class="descargas" aria-labelledby="descargasTitulo">
+          <h3 id="descargasTitulo">Descargas</h3>
+          <div id="modalDescargas"></div>
+        </section>
+        <div class="modal-botones">
+          <button class="btn-ghost" id="modalFav">♡ Favorito</button>
+        </div>
+
+        <section class="resenas" aria-labelledby="resenasTitulo">
+          <div class="resenas-cab">
+            <h3 id="resenasTitulo">Reseñas</h3>
+            <select id="resenasOrden" aria-label="Ordenar reseñas" hidden>
+              <option value="recientes">Más recientes</option>
+              <option value="mejores">Mejor valoradas</option>
+              <option value="peores">Peor valoradas</option>
+            </select>
+          </div>
+
+          <div class="resenas-resumen" id="resenasResumen"></div>
+
+          <form class="resena-form" id="formResena" novalidate>
+            <h4>Cuéntanos cómo te fue</h4>
+            <p class="resena-aviso" id="resenaAviso" hidden>🔒 Para publicar una reseña necesitas una cuenta. Si intentas escribir, te llevaremos a iniciar sesión o crear una.</p>
+
+            <label for="resenaNombre">Tu nombre (opcional)</label>
+            <input type="text" id="resenaNombre" maxlength="24" placeholder="Anónimo" autocomplete="nickname">
+
+            <span class="etq" id="estrellasLabel">Tu puntuación</span>
+            <div class="estrellas-form" id="estrellasForm" role="radiogroup" aria-labelledby="estrellasLabel">
+              <button type="button" class="estrella-btn" data-valor="1" role="radio" aria-checked="false" aria-label="1 estrella">★</button>
+              <button type="button" class="estrella-btn" data-valor="2" role="radio" aria-checked="false" aria-label="2 estrellas">★</button>
+              <button type="button" class="estrella-btn" data-valor="3" role="radio" aria-checked="false" aria-label="3 estrellas">★</button>
+              <button type="button" class="estrella-btn" data-valor="4" role="radio" aria-checked="false" aria-label="4 estrellas">★</button>
+              <button type="button" class="estrella-btn" data-valor="5" role="radio" aria-checked="false" aria-label="5 estrellas">★</button>
+              <span class="estrellas-texto" id="estrellasEtiqueta"></span>
+            </div>
+
+            <label for="resenaTexto">Tu reseña</label>
+            <textarea id="resenaTexto" rows="4" maxlength="500" placeholder="¿Qué te gustó? ¿Qué mejorarías? ¿Cuánto te duró la diversión?"></textarea>
+            <small class="resena-contador" id="resenaContador">0 / 500</small>
+
+            <p class="error" id="resenaError" role="alert" hidden></p>
+
+            <div class="modal-botones">
+              <button type="submit" class="btn-primary" id="resenaEnviar">Publicar reseña</button>
+              <button type="button" class="btn-ghost" id="resenaCancelar" hidden>Cancelar edición</button>
+            </div>
+          </form>
+
+          <ul class="resenas-lista" id="resenasLista"></ul>
+          <p class="nota">Las reseñas se guardan en este navegador.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-visor" id="modalVisor" hidden>
+    <div class="visor" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+      <button class="cerrar" id="cerrarVisor" aria-label="Cerrar imagen">✕</button>
+      <button class="carrusel-flecha prev" id="visorPrev" aria-label="Imagen anterior">‹</button>
+      <img id="visorImg" alt="" referrerpolicy="no-referrer" draggable="false">
+      <button class="carrusel-flecha next" id="visorNext" aria-label="Imagen siguiente">›</button>
+      <span class="carrusel-contador" id="visorContador" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="modal modal-alto" id="modalDonar" hidden>
+    <div class="modal-caja caja-chica" role="dialog" aria-modal="true" aria-labelledby="donarTitulo">
+      <button class="cerrar" id="cerrarDonar" aria-label="Cerrar">✕</button>
+      <div class="donar-cab" id="donarCab" aria-hidden="true">♥</div>
+      <div class="modal-info">
+        <h2 id="donarTitulo">Tu descarga está lista</h2>
+        <p id="donarTexto"></p>
+
+        <div class="montos" id="montos" role="group" aria-label="Monto de la donación"></div>
+
+        <label class="monto-otro" for="montoOtro">Otro monto (COP)</label>
+        <input type="number" id="montoOtro" min="1000" max="2000000" step="500" inputmode="numeric" placeholder="Ej: 8000">
+        <p class="error" id="donarError" role="alert" hidden></p>
+
+        <div class="modal-botones">
+          <button class="btn-primary" id="donarConfirmar">Donar y descargar</button>
+          <button class="btn-ghost" id="donarSaltar">Descargar sin donar</button>
+        </div>
+        <p class="nota">La donación es voluntaria. El juego se descarga igual.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paso 2: verificación de fecha de nacimiento -->
+  <div class="modal modal-alto2" id="modalNacimiento" hidden>
+    <div class="modal-caja caja-chica caja-verif" role="alertdialog" aria-modal="true" aria-labelledby="nacTitulo" aria-describedby="nacAyuda">
+      <div class="verif-cabecera">
+        <svg class="verif-bandera" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="1" width="1" height="14" fill="#fff"/>
+          <rect x="1" y="15" width="3" height="1" fill="#fff"/>
+          <rect x="3" y="2" width="10" height="7" fill="#ffb12b"/>
+          <rect x="13" y="3" width="1" height="5" fill="#ffb12b"/>
+          <rect x="3" y="2" width="10" height="1" fill="#ffd98a"/>
+        </svg>
+        <span class="verif-edad" aria-hidden="true">+18</span>
+      </div>
+      <h2 id="nacTitulo">Contenido sensible</h2>
+      <p class="verif-sub">Este contenido está dirigido a mayores de 18 años y puede incluir:</p>
+      <ul class="edad-lista">
+        <li>Violencia explícita</li>
+        <li>Acciones perturbadoras</li> 
+        <li>Contenido sexual o erótico</li>
+      </ul>
+      <p id="nacAyuda" class="verif-nota">Para continuar, confirma tu fecha de nacimiento. Solo recordaremos en este navegador que eres mayor de edad; la fecha no se guarda.</p>
+      <div class="verif-fecha">
+        <label><span>Día</span><select id="nacDia"></select></label>
+        <label><span>Mes</span><select id="nacMes"></select></label>
+        <label><span>Año</span><select id="nacAnio"></select></label>
+      </div>
+      <p class="error verif-error" id="nacError" role="alert" hidden></p>
+      <button type="button" class="verif-btn" id="nacConfirmar">Confirmar que soy mayor de 18 años</button>
+      <label class="verif-check"><input type="checkbox" id="nacRecordar"><span>No volver a mostrar este aviso</span></label>
+      <button type="button" class="verif-volver" id="nacCancelar">Volver</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalSoporte" hidden>
+    <div class="modal-caja caja-chica" role="dialog" aria-modal="true" aria-labelledby="soporteTitulo">
+      <button class="cerrar" id="cerrarSoporte" aria-label="Cerrar">✕</button>
+      <div class="logros-cab chica" aria-hidden="true"><span class="cab-texto">¿Necesitas ayuda?</span></div>
+      <div class="modal-info">
+        <h2 id="soporteTitulo">Soporte</h2>
+        <p>¿Tienes dudas, algún problema con un juego o ideas para mejorar IndieNexus? Puedes comunicarte con nosotros cuando quieras por estos medios y con gusto te ayudamos.</p>
+        <ul class="contacto-lista" id="contactoLista"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalLogros" hidden>
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="logrosTitulo">
+      <button class="cerrar" id="cerrarLogros" aria-label="Cerrar">✕</button>
+      <div class="logros-cab" aria-hidden="true"><img id="logrosImg" alt="" draggable="false" onerror="this.replaceWith('🏆')"></div>
+      <div class="modal-info">
+        <h2 id="logrosTitulo">Tus logros</h2>
+        <p class="modal-autor" id="logrosResumen"></p>
+        <div class="logros-total" id="logrosBarra" aria-hidden="true"><span></span></div>
+        <ul class="logros-lista" id="logrosLista"></ul>
+        <div class="modal-botones">
+          <button class="btn-ghost" id="logrosReiniciar">Reiniciar progreso</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalLocales" hidden>
+    <form class="modal-caja caja-chica" id="formLocales" novalidate role="dialog" aria-modal="true" aria-labelledby="locTituloModal">
+      <button type="button" class="cerrar" id="locCerrar" aria-label="Cerrar">✕</button>
+      <div class="modal-info">
+        <h2 id="locTituloModal">Archivos Locales</h2>
+
+        <div class="soltar" id="locSoltar" tabindex="0" role="button" aria-label="Arrastra tus archivos aquí o toca para elegirlos">
+          <strong>Arrastra aquí tu juego y sus imágenes</strong>
+          <span>o toca para elegir archivos de tu computador</span>
+          <small>Juego: .exe .apk .zip .html … · Imágenes: .jpg .png .webp</small>
+          <small>La primera imagen es la portada. Si tu juego es una carpeta, comprímela en .zip.</small>
+        </div>
+        <input type="file" id="locArchivos" multiple hidden>
+        <ul class="lista-arch" id="locLista"></ul>
+
+        <div class="campo"><label for="locTitulo">Título</label><input id="locTitulo" type="text" maxlength="80" placeholder="Nombre del juego"></div>
+        <div class="campo"><label for="locAutor">Autor</label><input id="locAutor" type="text" maxlength="40" placeholder="Quién lo hizo"></div>
+        <div class="campo"><label for="locGenero">Género</label><select id="locGenero"></select></div>
+        <div class="campo"><label for="locDescripcion">Descripción (opcional)</label><textarea id="locDescripcion" maxlength="300" placeholder="De qué trata el juego"></textarea></div>
+
+        <p class="error" id="locError" role="alert" hidden></p>
+        <div class="modal-botones">
+          <button type="submit" class="btn-primary">Agregar juego</button>
+          <button type="button" class="btn-ghost" id="locBorrar">Borrar mis juegos</button>
+        </div>
+        <p class="nota">Tus archivos se guardan solo en este navegador. No se suben a ningún servidor.</p>
+      </div>
+    </form>
+  </div>
+
+  <footer class="pie">
+    <p>© 2026 Indie Nexus.</p>
+    <p><button type="button" class="link-btn" id="pieSoporte">¿Necesitas ayuda? Contáctanos</button></p>
+  </footer>
+
+  <ul id="juegos" hidden>
+      <li data-id="1">
+        <img data-src="https://www.descargas.com/images/5759/gorila-aplastar-ciudad-ataque-prision-escapa-juego_android_4474_1.jpg" alt="Gorila aplastar ciudad ataque alboroto">
+        <img data-src="https://cdn.aptoide.com/imgs/b/b/5/bb57627165aa4f71737e9517dc603610_icon.png" alt="Neón Runner: captura 2">
+        <img data-src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdQEMBvFkdr18GuuQZcf-k6WmZ7aZoeM2Oxr7eIgk3vw&s=10" alt="Neón Runner: captura 3">
+      </li>
+      <li data-id="2">
+        <img data-src="https://play-lh.googleusercontent.com/PurpkMSgTCAnhuoPtX2FOhMlFePcY-dJQsHy_oYWMelubuWh0laCZ7LmqEXXIueeomg6PM2yGj9UyYDNRKvG" alt="Cripta del Eco: portada">
+        <img data-src="https://play-lh.googleusercontent.com/Ogd-0q6aMIw8aFb2JLptAgwwlXK5_zwh-kCxcbTHP-eFtULV3CF9BHdKJAe6Yb_XMYd9z_H-wP6gtWTBoZCl=w526-h296-rw" alt="Cripta del Eco: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/MD_1dLp-rgLwncNpGifevebNv836YSnw2Sj-zA1x3sJ7wrMczUyGBWuTyKKwWLo73wKQ-EEqdizgLhDXPMM5xA=w526-h296-rw" alt="Cripta del Eco: captura 3">
+      </li>
+      <li data-id="3">
+        <img data-src="https://play-lh.googleusercontent.com/DaRAGiisEOtw0TZY37nSMl9MowurZTKZ5Z9lf4Vr7rHlVmLWuE-14nDSiCOb7imaslVhmfmiMmkHWQODmYD0cQ=w240-h480-rw" alt="Granja Cósmica: portada">
+        <img data-src="https://play-lh.googleusercontent.com/v7DjsqkgUhriFu7jr_MkxiVuhxOMwZtm-Xo0SbzGl4xwpkQ2O9wHh3ja-1FkJCBALA94kFuCJEuydIaDGxJXzw=w2560-h1440-rw" alt="Granja Cósmica: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/0Vhf2HGs6y7UBhTmJBstmT2Wt-aQoMXfnd0IUecmcAUd9b_98Oz42cWsEZn6lb_62YMy3wXb7qsAEQeUyBl_=w2560-h1440-rw" alt="Granja Cósmica: captura 3">
+      </li>
+      <li data-id="4">
+        <img data-src="https://play-lh.googleusercontent.com/wJGpaFsmD_NESuSguj6RjVHCqn2RncPXy2iRuaPZ8HkAslVsegR8VptruW2P2V8aR-pswbx8DN3H0Fi8L-JNBqM=w526-h296-rw" alt="Puzzle de Cristal: portada">
+        <img data-src="https://play-lh.googleusercontent.com/nHDeWxsbk4xh_MfdI-JVOYuUDWmWLZl_bg21pDJrrovcnGfJoKLaDcI-VABSao-qtKBcKqroA1JT09COmAHNiSA=w526-h296-rw" alt="Puzzle de Cristal: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/2wZvyi6h6YvdBaahbUfm0KBrZBGvqhySylCJDBdLupBiQYand_q12wNahKARaNDq71MNqPr5BDqYhPm9hn4l=w526-h296-rw" alt="Puzzle de Cristal: captura 3">
+      </li>
+      <li data-id="5">
+        <img data-src="https://play-lh.googleusercontent.com/uTR2pBHX2c2RUmqTaLeWeW0Lt42FIAwMdG_SxqxJXg_mq_loCK5VO_g8ZMXX2je38BsFsgrEgzB_wXxDjKOMaw=w240-h480-rw" alt="Dragón de Bolsillo: portada">
+        <img data-src="https://play-lh.googleusercontent.com/oHHt33tHpBjPGFuRNhUW5itzw7CUHZ9hU6Bd0l-EnME7zdLnl59dVSuT76Mw2I_wDywwcODv0k4Rxpux3Xd2=w526-h296-rw" alt="Dragón de Bolsillo: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/MaaLw1v9jLVOhy6wSeVSV1oUt1fx5rzKCNC4bbF8--5qdBJzIRO6yeNAlXz5S06cRzAecxOhmEdLRuAlePvdPA=w526-h296-rw" alt="Dragón de Bolsillo: captura 3">
+      </li>
+      <li data-id="6">
+        <img data-src="https://play-lh.googleusercontent.com/C1-yIVVl1sxbRzxQPxDA0uX5DB61m0cFPvOWhB0458_mB7vzigQK69JJNu_Fpd9x61GBniQABbp4ukgbpaEo=w240-h480-rw" alt="Salto Gravedad: portada">
+        <img data-src="https://play-lh.googleusercontent.com/aow6LuopGFeT_olRjwWbjwEM-AudJby0FvD4r6vGPjldsA1XpzuSzkXgQYaI9xQ1dvq292BZyp8SEVqDaKijvZA=w2560-h1440-rw" alt="Salto Gravedad: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/QSFOHg-mFMeurw16ar6Ce5V1qWPTM0lU3cpATuz3cLrBiIVLoDhg2CEL1jnOWb4SdlPQJw_DWgSudMhkw1c2zl0=w2560-h1440-rw" alt="Salto Gravedad: captura 3">
+      </li>
+      <li data-id="7">
+        <img data-src="https://play-lh.googleusercontent.com/sBqCGVt1FUjyXiUyA9JHYGd1qd4umU5HZQPCSRE9rKGgxGYc0drcopKckq1jJzzrQF55d-meFzqoHSgNfJKUfw=w240-h480-rw" alt="Detective Fantasma: portada">
+        <img data-src="https://play-lh.googleusercontent.com/daSoBEq3FHUn-zcGOLhHZDWRxq3gKU7yHBZbXoYDx9uih2Kcgf_woP8NxKqY2L3aE0h6VfQ76mObMmrUBAeIyA=w526-h296-rw" alt="Detective Fantasma: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/7-CyqHHAPZ2hM2R37kLVjDZwKq33Ps1a0ADt6hSsHMyPVLBFmtpuuu8RCvTxWLahTL355BuC2947IkPqetDQwd0=w526-h296-rw" alt="Detective Fantasma: captura 3">
+      </li>
+      <li data-id="8">
+        <img data-src="https://play-lh.googleusercontent.com/U7Rn3-WEyBbhvq9c_KYIEGyve7tPys5SjkRP12bM05j7nTTz3FDukPVWmO1d-nrNGy4JyWz9jLpNIcPwzo4l6ug=w240-h480-rw" alt="Carrera de Slimes: portada">
+        <img data-src="https://play-lh.googleusercontent.com/cj58iL7LDmRAINVi8-Yv655-4phflRmrglLx28A7NvjGfzGMpqWWyfulLpr-HpNshTWg--qczC-GobuyY7zosQ=w526-h296-rw" alt="Carrera de Slimes: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/X_tTRm-HuYwYTKSYFD6jRRHPB0C-fGHdydhOyPTKsU4U8t2xB3LX-rXrkIZ4omeCU7QoDDc-FPyGFXlwZt5nzQ=w526-h296-rw" alt="Carrera de Slimes: captura 3">
+      </li>
+      <li data-id="9">
+        <img data-src="https://play-lh.googleusercontent.com/9LDcefyQzyECkfz0PQeRJBLPq6_PBGZx4sosy9yxSZPh3OV451LpSU6ZJpyIz99LbzzeStYdYOL9hbiPxJ8xmw=w240-h480-rw" alt="Mecha Arena: portada">
+        <img data-src="https://play-lh.googleusercontent.com/0ceNpBqzVGUInfBWWsxW1Ut_xOsZjAOOEq4nqOCDwxdnkubUN2Wic6EVlmr0ezVqEJ8a_W26x-71iQl5yg8G8A=w526-h296-rw" alt="Mecha Arena: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/RrLiNskLJkEYEqSFm2QkvEDU7r7MSYFIJrs3wkhYViBwwIuR4kj3OhpF4MyeFUNJW6ON2By17MJ-8Pr5Z4dulQ=w2560-h1440-rw" alt="Mecha Arena: captura 3">
+      </li>
+      <li data-id="10">
+        <img data-src="https://play-lh.googleusercontent.com/biTM___BildjVWoMRODTtoJ7fWTI24lyzC3vUk93ht_PXYcfkMqGlsRtw6vbdmw2k-3x1O6IOitmfkxl46qJCdQ=w526-h296-rw" alt="Bosque de Notas: portada">
+        <img data-src="https://play-lh.googleusercontent.com/itSbgNcTPfoNrCOET2HHInX0ZnVQTP2ogmfIod204jfGdV3R4G1Ucl5gmLPF6Gw84umv9TnLl0ZOgVUJ4I6b=w2560-h1440-rw" alt="Bosque de Notas: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/yo34FuO-cyxFfXv06U0kg6A6cSFH3Ltu-YKHshH2xyo1mKvowA0TB_ZhL6WJY2ATbCpGHSyBirQlBynXF6E93Q=w2560-h1440-rw" alt="Bosque de Notas: captura 3">
+      </li>
+      <li data-id="11">
+        <img data-src="https://play-lh.googleusercontent.com/EWzLbKipIcI_ha9CDx5KHAXdl894PnOpSSmDhaiDxJUC9RsJR1VQLTuuxyfKpLbfa-MhTvUic0dgVJiv5Q5nKg=w526-h296-rw" alt="Último Refugio: portada">
+        <img data-src="https://play-lh.googleusercontent.com/30wp2w-kF_K1lIBLCdStqBjD6mV2a5swhzlgeqweS5EXLCbuzIyWgQrTucdBNzpPX0o02XyhEktYahxKndue=w2560-h1440-rw" alt="Último Refugio: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/hnL-umWzdlhlRf-_A6qmGpZo85PAlXXTzYpjNy2xGf4h6PDj56Ht2kfUwxuvLVrAE18a0qplQy2lfg4O8ww=w2560-h1440-rw" alt="Último Refugio: captura 3">
+      </li>
+      <li data-id="12">
+        <img data-src="https://play-lh.googleusercontent.com/YXiuJrra4KTxLZ1r6lOFGtsG1o29XT-dr_ZOmp2glJXwOdoR4eQxzC6r-6Ejxwvk9YjrCAmfhayWex71810Y=w2560-h1440-rw" alt="Estrella Solitaria: portada">
+        <img data-src="https://play-lh.googleusercontent.com/goaxYfR_YIqHgLTZr5i0oLBFuFHDkNbK920DMApK0dY3phGYTzIIVMbtog7W2bSyhk2wdmhMY40JGusXsykJMLI=w2560-h1440-rw" alt="Estrella Solitaria: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/iaQqSc_78rNo6kqy9vt4oibhCI9V1TZNwxrzJFwY3BgP_RNUyG1uXXoaaNEvQpgj99HRMVoJ5QoYFfuMLNx4=w2560-h1440-rw" alt="Estrella Solitaria: captura 3">
+      </li>
+      <li data-id="13">
+        <img data-src="https://play-lh.googleusercontent.com/W1UuxOLX2H3hB2iY8lrUnj6ueIRDyGZSp4BH3ICEdNOPeXBY5jdwbhQ7xgRx95yxb0na4V6sMijyjL0DHIL1=w526-h296-rw" alt="Noche Carmesí: portada">
+        <img data-src="https://play-lh.googleusercontent.com/aUo8o0CeVPrQ6umCWC5dVSKzu5PT_cDCfN5KWWHyP3owal7BIOwRHk_atsEyfVccngGC8pQRqI5TTQnumMUOi-g=w526-h296-rw" alt="Noche Carmesí: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/I2mh_YshTYY2WcjXYHvgDbl0e20CBBRuhv-Sqb14FdTC3LgKLwRoowfasF5NlxjhVyFG47FAQzNGKE5VbLC3=w526-h296-rw" alt="Noche Carmesí: captura 3">
+      </li>
+      <li data-id="14">
+        <img data-src="https://play-lh.googleusercontent.com/qZfdhCudMwN6HRr-D8sxn8qooTBKnllcDypIBYQ45pJpAYGm4DPZU0X0aKvZatVE0qUKsvnsNpqUEtnR9hmAlQ=w526-h296-rw" alt="Sangre y Neón: portada">
+        <img data-src="https://play-lh.googleusercontent.com/Rj-IE6EHQb75U0FJwi60q0MWHq084viFZLE4jsyqo_7mvfd1Qw6nafVGViCnAiPzdAQ99aCWMt0Hao0nWvQp=w526-h296-rw" alt="Sangre y Neón: captura 2">
+        <img data-src="https://play-lh.googleusercontent.com/rB6fwDI3QME97ihpazFWDAXpfUJo_1Z82foFNiwWWG_5ayu6n7GDgdGwh6qUYmREkKEQd_HkVgyoL8KdlyOephg=w526-h296-rw" alt="Sangre y Neón: captura 3">
+      </li>
+      <li data-id="16">
+        <img data-src="https://m.media-amazon.com/images/S/pv-target-images/79115d121527e8e6b997400a3aad8be61e649462cffeeb59b928e0151ccad0c3._BR-6_AC_SX720_FMjpg_.jpg" alt="Sangre y Neón: portada">
+        <img data-src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOKAqD2sBcYdSZGFG3L3aQuP3t4yZlPls5w_HFvBeyv4R2nc8Wgb8WuF1C&s=10" alt="Sangre y Neón: captura 2">
+        <img data-src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNi16KpB9erjyX2Kymv1pm6Z45AJ1RiSRnJIeMszzfX_Ld6bsmH63MFEZv&s=10" alt="Sangre y Neón: captura 3">
+      </li>
+  </ul>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+  <div id="toastLogro" class="toast-logro" hidden role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+
+<style>
+/* Cortina hacia Inicio: tres barras que bajan (la inversa de la salida de la pantalla de carga de bienvenida) */
+#cortinaInicio{position:fixed;inset:0;z-index:200;display:flex;pointer-events:none;visibility:hidden}
+#cortinaInicio.baja{pointer-events:auto;visibility:visible}
+#cortinaInicio .ci-tira{flex:1;transform:translateY(-101%);border-bottom:6px solid var(--ci);background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:22px 22px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#cortinaInicio .ci-tira:nth-child(1){--ci:#7cf5c4;background-color:#1a1030}
+#cortinaInicio .ci-tira:nth-child(2){--ci:#ffd166;background-color:#0e2a2c;transition-delay:.1s}
+#cortinaInicio .ci-tira:nth-child(3){--ci:#efe3c8;background-color:#2a1d12;transition-delay:.2s}
+#cortinaInicio.baja .ci-tira{transform:none}
+@media(prefers-reduced-motion:reduce){#cortinaInicio .ci-tira{transition:none}}
+</style>
+<div id="cortinaInicio" aria-hidden="true"><div class="ci-tira"></div><div class="ci-tira"></div><div class="ci-tira"></div></div>
+<script>
+(function(){
+  var c=document.getElementById('cortinaInicio'),yendo=false,quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href="bienvenida.html"]');
+    if(!a||yendo||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();yendo=true;
+    try{sessionStorage.setItem('IndieNexus_cortina','1')}catch(x){}
+    c.classList.add('baja');
+    setTimeout(function(){location.href=a.getAttribute('href')},quieto?0:850);
+  },true);
+  window.addEventListener('pageshow',function(e){if(e.persisted){c.classList.remove('baja');yendo=false}});
+})();
+</script>
+</body>
+</html>
