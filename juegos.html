@@ -29,7 +29,6 @@
     <nav class="acciones">
       <a href="bienvenida.html" class="btn-ghost" title="Pantalla de inicio" style="text-decoration:none;color:inherit">🏠 Inicio</a>
       <button id="btnFavoritos" class="btn-ghost" title="Ver favoritos">♥ Favoritos <span id="contadorFav" class="badge">0</span></button>
-      <button id="btnSoporte" class="btn-ghost" title="Contacto y soporte">🎧 Soporte</button>
       <button id="btnLogros" class="btn-ghost" title="Ver logros">🏆 Logros <span id="contadorLogros" class="badge">0</span></button>
       <button id="btnTema" class="btn-ghost" title="Cambiar tema">🌙</button>
       <button id="btnSalir" class="btn-ghost" title="Cerrar sesión">⎋ Salir</button>
@@ -237,18 +236,6 @@
     </div>
   </div>
 
-  <div class="modal" id="modalSoporte" hidden>
-    <div class="modal-caja caja-chica" role="dialog" aria-modal="true" aria-labelledby="soporteTitulo">
-      <button class="cerrar" id="cerrarSoporte" aria-label="Cerrar">✕</button>
-      <div class="logros-cab chica" aria-hidden="true"><span class="cab-texto">¿Necesitas ayuda?</span></div>
-      <div class="modal-info">
-        <h2 id="soporteTitulo">Soporte</h2>
-        <p>¿Tienes dudas, algún problema con un juego o ideas para mejorar IndieNexus? Puedes comunicarte con nosotros cuando quieras por estos medios y con gusto te ayudamos.</p>
-        <ul class="contacto-lista" id="contactoLista"></ul>
-      </div>
-    </div>
-  </div>
-
   <div class="modal" id="modalLogros" hidden>
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="logrosTitulo">
       <button class="cerrar" id="cerrarLogros" aria-label="Cerrar">✕</button>
@@ -297,7 +284,6 @@
 
   <footer class="pie">
     <p>© 2026 Indie Nexus.</p>
-    <p><button type="button" class="link-btn" id="pieSoporte">¿Necesitas ayuda? Contáctanos</button></p>
   </footer>
 
   <ul id="juegos" hidden>

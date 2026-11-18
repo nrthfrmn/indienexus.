@@ -109,13 +109,13 @@ body.cargando{overflow:hidden}
 /* ================= Cortinas de sección: bajan al elegir un apartado ================= */
 .cor{position:fixed;inset:0;z-index:150;display:grid;place-items:center;transform:translateY(-101%);transition:transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;visibility:hidden;text-align:center}
 .cor.baja{transform:none;visibility:visible;pointer-events:auto}
-.cor-juegos{background-color:#1b1814;background-image:radial-gradient(rgba(234,223,198,.05) 1px,transparent 1px);background-size:18px 18px}
-.cor-juegos .cl{font-family:'Silkscreen',monospace;font-weight:400;font-size:clamp(2rem,8vw,3.6rem);letter-spacing:.05em;color:#eadfc6;display:inline-flex;align-items:center}
-.cor-juegos .cl span{margin:0;padding:0;background:none;border:0;box-shadow:none;transform:none;color:#d1492e}
-.cor-juegos .cs{margin:16px 0 0;font-family:'Silkscreen',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#a89c82}
-.cor-juegos .cb{width:min(240px,60vw);height:5px;margin:22px auto 0;border:1px solid #4a4133;background:transparent;box-shadow:none}
-.cor-juegos.claro{background-color:#ece3cf;background-image:radial-gradient(rgba(42,33,24,.06) 1px,transparent 1px)}
-.cor-juegos.claro .cl{color:#2a2118}.cor-juegos.claro .cl span{color:#b8412a}.cor-juegos.claro .cs{color:#6b5e48}.cor-juegos.claro .cb{border-color:#b8a885}
+.cor-juegos{background-color:#171338;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:22px 22px;line-height:1.5}
+.cor-juegos .cl{font-family:'Silkscreen','Courier New',monospace;font-weight:700;font-size:clamp(2.4rem,9vw,4.5rem);color:#f4f0ff;display:inline-flex;align-items:center}
+.cor-juegos .cl span{margin-left:8px;padding:0 10px;background:#ffb12b;color:#16290e;border:4px solid #07051c;box-shadow:5px 5px 0 #07051c;transform:rotate(-3deg);color:#1b1740}
+.cor-juegos .cs{margin:18px 0 0;font-family:'Silkscreen','Courier New',monospace;font-size:1rem;letter-spacing:.1em;color:#b9b2e0}
+.cor-juegos .cb{width:min(320px,70vw);height:14px;margin:22px auto 0;border:3px solid #4a40a0;background:#2d2569;box-shadow:3px 3px 0 #07051c}
+.cor-juegos.claro{background-color:#c4d39b;background-image:radial-gradient(rgba(22,41,14,.09) 1.5px,transparent 1.5px)}
+.cor-juegos.claro .cl{color:#1a3011}.cor-juegos.claro .cl span{background:#9bbc0f;color:#16290e;border-color:#16290e;box-shadow:5px 5px 0 #16290e}.cor-juegos.claro .cs{color:#4a622c}.cor-juegos.claro .cb{border-color:#2b4a1d;background:#cddaa3;box-shadow:3px 3px 0 #16290e}
 .cor-musica{background:linear-gradient(160deg,#16403f,#0e2a2c)}
 .cor-musica svg{width:110px;height:110px;margin:0 auto 20px;display:block;animation:gira 3s linear infinite}
 .cor-musica .cl{font-family:'Familjen Grotesk',system-ui,sans-serif;font-weight:700;font-size:clamp(2.4rem,9vw,4.5rem);color:#e8f4f1;display:inline-flex;align-items:center}

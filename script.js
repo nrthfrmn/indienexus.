@@ -45,18 +45,6 @@ const HERO_MS = 5000;
 const CARGA_MS = 2600;
 const ETIQUETAS_ESTRELLAS = ["Malo", "Regular", "Bien", "Muy bueno", "Excelente"];
 
-// Correo de soporte: cambia solo esta línea por tu dirección real
-const CORREO_SOPORTE = "soporte@indienexus.example";
-// Abre directamente la ventana de redacción de Gmail con destinatario, asunto y texto ya escritos
-const enlaceGmail = (para, asunto, cuerpo) =>
-  "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(para) +
-  "&su=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(cuerpo);
-
-const CONTACTOS = [
-  { icono: "✉️", titulo: "Correo", dato: CORREO_SOPORTE, enlace: enlaceGmail(CORREO_SOPORTE, "Soporte IndieNexus", "Hola, equipo de IndieNexus:\n\n"), accion: "Escribir un correo" },
-  { icono: "💬", titulo: "WhatsApp", dato: "+57 300 000 0000", enlace: "https://wa.me/573000000000", accion: "Abrir el chat" }
-];
-
 const LOGROS = [
   { id: "vistazo", icono: "👀", nombre: "Primer vistazo", detalle: "Abre la ficha de un juego.", meta: 1, valor: (s) => s.vistos.length },
   { id: "explorador", icono: "🧭", nombre: "Explorador", detalle: "Mira 10 juegos distintos.", meta: 10, valor: (s) => s.vistos.length },
@@ -141,7 +129,7 @@ function mostrarToast(texto, ms = 1800) {
   mostrarToast.id = setTimeout(() => (t.hidden = true), ms);
 }
 
-const MODALES = ["modal", "modalVisor", "modalDonar", "modalNacimiento", "modalSoporte", "modalLogros", "modalLocales"];
+const MODALES = ["modal", "modalVisor", "modalDonar", "modalNacimiento", "modalLogros", "modalLocales"];
 function actualizarScroll() {
   document.body.classList.toggle("sin-scroll", MODALES.some((id) => !$(id).hidden));
 }
@@ -774,17 +762,6 @@ function pintarLogros() {
   }).join("");
 }
 
-function pintarSoporte() {
-  $("contactoLista").innerHTML = CONTACTOS.map((c) => `
-    <li class="contacto">
-      <span class="contacto-icono" aria-hidden="true">${c.icono}</span>
-      <div class="contacto-info"><small>${c.titulo}</small><strong>${c.dato}</strong></div>
-      <div class="contacto-acc">
-        <a class="btn-primary btn-chico" href="${c.enlace}" target="_blank" rel="noopener">${c.accion}</a>
-      </div>
-    </li>`).join("");
-}
-
 function abrirDB() {
   return new Promise((res) => {
     if (!window.indexedDB) return res(null);
@@ -1013,13 +990,12 @@ function iniciarEventos() {
     modalNacimiento: cancelarNacimiento,
     modalDonar: cerrarDonacion,
     modalLocales: () => cerrar("modalLocales"),
-    modalSoporte: () => cerrar("modalSoporte"),
     modalLogros: () => cerrar("modalLogros"),
     modal: cerrarModal
   };
   Object.entries(CIERRES).forEach(([id, cierre]) =>
     $(id).addEventListener("click", (e) => { if (e.target === $(id)) cierre(); }));
-  [["cerrarVisor", "modalVisor"], ["cerrarModal", "modal"], ["cerrarDonar", "modalDonar"], ["cerrarSoporte", "modalSoporte"], ["cerrarLogros", "modalLogros"], ["locCerrar", "modalLocales"]]
+  [["cerrarVisor", "modalVisor"], ["cerrarModal", "modal"], ["cerrarDonar", "modalDonar"], ["cerrarLogros", "modalLogros"], ["locCerrar", "modalLocales"]]
     .forEach(([boton, id]) => $(boton).addEventListener("click", CIERRES[id]));
 
   document.addEventListener("keydown", (e) => {
@@ -1182,8 +1158,6 @@ function iniciarEventos() {
   $("resenasOrden").addEventListener("change", renderResenas);
   $("resenasLista").addEventListener("click", accionResena);
 
-  $("btnSoporte").addEventListener("click", () => abrir("modalSoporte"));
-  $("pieSoporte").addEventListener("click", () => abrir("modalSoporte"));
   $("btnLogros").addEventListener("click", () => {
     const img = $("logrosImg");
     if (img) img.src = "trofeo.svg";
@@ -1204,6 +1178,5 @@ iniciarHero();
 renderGrid();
 iniciarEventos();
 iniciarLocales();
-pintarSoporte();
 revisarLogros();
 setTimeout(() => $("carga").classList.add("fuera"), CARGA_MS);

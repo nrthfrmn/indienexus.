@@ -1042,7 +1042,6 @@ body.claro:not(.pag-musica) #buscador {
 body.claro:not(.pag-musica) #buscador:focus { border-color: var(--fresa); }
 body.claro:not(.pag-musica) .btn-ghost { background: var(--papel); }
 body.claro:not(.pag-musica) #btnFavoritos:hover { background: #efc6d4; }
-body.claro:not(.pag-musica) #btnSoporte:hover   { background: #d5ec9c; }
 body.claro:not(.pag-musica) #btnLogros:hover    { background: #f3f6a6; }
 body.claro:not(.pag-musica) #btnTema:hover      { background: #bfd18a; }
 body.claro:not(.pag-musica) #limpiar:hover      { background: #f3f6a6; }
