@@ -308,7 +308,6 @@ function irASlide(n) {
   });
 }
 
-/* Visor: al hacer clic en una imagen del carrusel se ve completa */
 function pintarVisor() {
   const it = estado.visorLista[estado.visorPos];
   if (!it) return;
@@ -383,7 +382,6 @@ function descargasHTML(j) {
 function iniciarDescarga(j, plataforma) {
   const url = j.enlaces && j.enlaces[plataforma];
   if (url) { window.open(url, "_blank", "noopener"); return; }
-  // Sin enlace real: la descarga es una simulación (proyecto académico)
   setTimeout(() => mostrarToast("Demostración: este juego aún no tiene un archivo real para descargar.", 3500), 1900);
 }
 
@@ -476,7 +474,6 @@ function cancelarNacimiento() {
   if (p && p.no) p.no();
 }
 
-/* Paso 2: validar la fecha y calcular la edad */
 function confirmarNacimiento() {
   const d = Number($("nacDia").value), m = Number($("nacMes").value), a = Number($("nacAnio").value);
   const error = (t) => { $("nacError").textContent = t; $("nacError").hidden = false; };
@@ -641,7 +638,6 @@ function limpiarFormResena() {
   $("resenaCancelar").hidden = true;
 }
 
-/* Reseñas: solo para cuentas creadas. Los invitados van a la pantalla de acceso. */
 function esInvitado() {
   const s = leerLocal(CLAVES.sesion, null);
   return !s || s.tipo !== "usuario";
@@ -1018,7 +1014,7 @@ function iniciarEventos() {
   $("buscador").addEventListener("input", (e) => {
     estado.busqueda = e.target.value;
     clearTimeout(esperaBusqueda);
-    esperaBusqueda = setTimeout(renderGrid, 150); // evita redibujar la lista en cada tecla
+    esperaBusqueda = setTimeout(renderGrid, 150); 
   });
   $("filtroGenero").addEventListener("change", (e) => {
     const v = e.target.value;

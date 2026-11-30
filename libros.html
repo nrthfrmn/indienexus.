@@ -114,11 +114,9 @@ h1,h2,h3{font-family:'IM Fell English',Georgia,serif;font-weight:400;line-height
 .carga-texto{margin:0;font-style:italic;color:var(--suave);font-size:.92rem}
 @keyframes sube{to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.carga-estante i{animation:none;transform:none}}
-/* Flechas del banner: respuesta suave al pasar el mouse y al pulsar */
 .flecha{transition:background .2s,transform .15s}
 .flecha:hover{transform:scale(1.1)}
 .flecha:active{transform:scale(.92)}
-/* Donación: campo "Otro monto" */
 .otro{display:grid;gap:6px;margin:4px 0 10px}
 .otro label{font-size:.85rem;color:var(--suave)}
 .otro-campo{display:flex;align-items:center;gap:8px;max-width:240px;padding:6px 10px;background:var(--papel);border:2px solid var(--tinta);border-radius:2px}
@@ -126,7 +124,6 @@ h1,h2,h3{font-family:'IM Fell English',Georgia,serif;font-weight:400;line-height
 .otro-campo span{font-weight:700;color:var(--suave)}
 .otro-campo input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:var(--tinta)}
 .otro-error{margin:0;color:var(--vino);font-size:.85rem;font-weight:700}
-/* Archivos locales */
 .caja.form-add{text-align:left;gap:10px;align-content:start}
 .caja.form-add h2{font-size:1.9rem;font-style:italic;padding-right:30px}
 .soltar{display:grid;gap:4px;justify-items:center;text-align:center;margin-top:4px;padding:20px 14px;border:2px dashed var(--laton);background:var(--papel2);cursor:pointer;transition:background .15s,border-color .15s}
@@ -305,7 +302,6 @@ var favs=leer(K_FAV,[]),verFavs=false,actual=null,monto=0,dest=LIBROS.filter(fun
 function porId(id){return LIBROS.filter(function(l){return l.id===id})[0]}
 function precio(l){return l.pr?'$ '+l.pr.toLocaleString('es-CO'):'Gratis'}
 function color(l){return COLORES[l.id%COLORES.length]}
-// Formatea un número con puntos de miles (7500 → 7.500)
 function miles(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function aviso(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(aviso.h);aviso.h=setTimeout(function(){e.hidden=true},2600)}
 
@@ -355,14 +351,12 @@ function pintar(){
   $('tituloLista').textContent=verFavs?'Mis favoritos':'Todos los libros';
   $('nFav').textContent=favs.length;
 }
-// Escribe en el banner el libro destacado actual (di)
 function pintarPortada(){
   var l=dest[di];
   $('hTitulo').textContent=l.t;$('hAutor').textContent=l.a;$('hResumen').textContent=l.d;
   $('hAbrir').onclick=function(){abrir(l.id)};
 }
-// Cambia de destacado con una transición suave: el texto sale hacia un lado y el nuevo entra desde el otro.
-// dir: 1 = siguiente, -1 = anterior, sin valor = sin animación (primera carga)
+
 function portada(i,dir){
   var txt=document.querySelector('.marco .txt');
   di=(i+dest.length)%dest.length;
@@ -448,7 +442,6 @@ $('montos').addEventListener('click',function(e){
   if(otro){$('otroInput').focus();validarOtro(false)}
   else{monto=+b.dataset.v;$('donar').disabled=false;$('otroError').hidden=true}
 });
-// "Otro monto": entre $ 1.000 y $ 2.000.000 (como en la página de juegos)
 var MIN_OTRO=1000,MAX_OTRO=2000000;
 function validarOtro(mostrarError){
   var v=parseInt($('otroInput').value.replace(/\D/g,''),10)||0,ok=v>=MIN_OTRO&&v<=MAX_OTRO,e=$('otroError');
@@ -485,7 +478,6 @@ $('eSi').onclick=function(){
   if(actual){var l=actual;actual=null;abrirTras(l)}else pintar();
 };
 function abrirTras(l){
-  // ya verificado: abre la ficha sin volver a pedir la edad
   ficha(l);
 }
 $('eNo').onclick=function(){$('edad').hidden=true;actual=null;if($('fGenero').value==='+18'){$('fGenero').value='Todos';pintar()}};
@@ -506,7 +498,6 @@ $('btnTema').onclick=function(){var n=document.body.classList.toggle('noche');gu
 $('btnSalir').onclick=function(){try{localStorage.removeItem('IndieNexus_sesion')}catch(e){}location.replace('login.html')};
 window.addEventListener('resize',function(){clearTimeout(pintar.h);pintar.h=setTimeout(pintar,150)});
 
-/* ===== Archivos locales (se guardan en IndexedDB, solo en este navegador) ===== */
 var DB=null,selLibros=[],selImg=null,GENEROS_ADD=['Novela','Poesía','Cuentos','Misterio','Ensayo','Fantasía','Crónica','Terror','Otro','+18'];
 var EXT_I=/\.(jpe?g|png|webp|gif|avif)$/i,FORMATOS=['EPUB','PDF','TXT','MOBI','DOCX'];
 $('addG').innerHTML=GENEROS_ADD.map(function(g){return '<option value="'+g+'">'+(g==='+18'?'+18 (solo adultos)':g)+'</option>'}).join('');
@@ -618,7 +609,6 @@ setTimeout(function(){$('carga').classList.add('fuera')},2800);
 </script>
 
 <style>
-/* Cortina hacia Inicio: tres barras que bajan (la inversa de la salida de la pantalla de carga de bienvenida) */
 #cortinaInicio{position:fixed;inset:0;z-index:200;display:flex;pointer-events:none;visibility:hidden}
 #cortinaInicio.baja{pointer-events:auto;visibility:visible}
 #cortinaInicio .ci-tira{flex:1;transform:translateY(-101%);border-bottom:6px solid var(--ci);background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:22px 22px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}

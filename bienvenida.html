@@ -51,13 +51,11 @@ header{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding
 @media(max-width:820px){.paneles{flex-direction:column}.panel{flex:none;min-height:340px}.panel:hover,.panel:focus-visible{flex:none}.libros{border-left:0;border-top:4px double #a8812f}}
 @media(prefers-reduced-motion:reduce){.panel,.panel svg{transition:none}.musica:hover svg .disco{animation:none}}
 
-/* ================= Pantalla de carga: mezcla de las tres secciones ================= */
 body.cargando{overflow:hidden}
 #carga{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;animation:salvavidas 0s linear 7s forwards}
 #carga.listo{display:none}
 #carga{--o:.65s}
 #carga.viene{--o:0s}
-/* Entrada: las tres barras bajan (salvo si vienes de la cortina de otra sección, que ya cubre la pantalla) */
 #carga:not(.viene) .tira{animation:baja .6s cubic-bezier(.2,.8,.2,1) backwards}
 #carga:not(.viene) .tira:nth-child(2){animation-delay:.1s}
 #carga:not(.viene) .tira:nth-child(3){animation-delay:.2s}
@@ -106,7 +104,6 @@ body.cargando{overflow:hidden}
   .disco-c,.pad-b{animation:none}.tira{transition:none}
 }
 
-/* ================= Cortinas de sección: bajan al elegir un apartado ================= */
 .cor{position:fixed;inset:0;z-index:150;display:grid;place-items:center;transform:translateY(-101%);transition:transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;visibility:hidden;text-align:center}
 .cor.baja{transform:none;visibility:visible;pointer-events:auto}
 .cor-juegos{background-color:#171338;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:22px 22px;line-height:1.5}
@@ -272,7 +269,6 @@ document.getElementById('salir').addEventListener('click',function(){
     setTimeout(function(){c.classList.add('listo');document.body.classList.remove('cargando')},quieto?50:1100);
   },espera);
 
-  // Al elegir un apartado, baja su pantalla de carga y luego se abre la sección
   var yendo=false;
   Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){
     p.addEventListener('click',function(e){
