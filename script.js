@@ -380,9 +380,28 @@ function descargasHTML(j) {
 }
 
 function iniciarDescarga(j, plataforma) {
-  const url = j.enlaces && j.enlaces[plataforma];
-  if (url) { window.open(url, "_blank", "noopener"); return; }
-  setTimeout(() => mostrarToast("Demostración: este juego aún no tiene un archivo real para descargar.", 3500), 1900);
+  // Si el juego tiene un enlace externo real configurado, lo abre
+  if (j.enlaces && j.enlaces[plataforma]) {
+    window.open(j.enlaces[plataforma], "_blank", "noopener");
+    return;
+  }
+
+  // Truco para la presentación: si es un juego de muestra, descargamos su imagen de portada
+  const srcPortada = portadaDe(j);
+  if (srcPortada) {
+    // Creamos un elemento <a> invisible para forzar la descarga de la imagen
+    const enlace = document.createElement("a");
+    enlace.href = srcPortada;
+    // Asignamos un nombre de archivo amigable basado en el título del juego
+    enlace.download = `${j.titulo.replace(/[^a-zA-Z0-9]/g, "_")}_demo.jpg`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    return;
+  }
+
+  // Fallback por si acaso no hay imagen
+  setTimeout(() => mostrarToast("Demostración: descarga simulada exitosa.", 3500), 1500);
 }
 
 function descargarLocal(j, plataforma) {
